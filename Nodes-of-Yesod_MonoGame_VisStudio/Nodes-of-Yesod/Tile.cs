@@ -14,12 +14,13 @@ public class Tiled
         X = x;
         Y = y;
         TextureX = value * MWidth % MTileTextureTotalWidth;
-        TextureY = 0;
-        if (value >= 19 && value < 38)
-            TextureY = MHeight;
-        else if (value >= 38 && value < 57)
-            TextureY = MHeight * 2;
-        else if (value >= 57 && value < 76) TextureY = MHeight * 3;
+        TextureY = value switch
+        {
+            >= 19 and < 38 => MHeight,
+            >= 38 and < 57 => MHeight * 2,
+            >= 57 and < 76 => MHeight * 3,
+            _ => 0
+        };
     }
 
     public int X { get; }
