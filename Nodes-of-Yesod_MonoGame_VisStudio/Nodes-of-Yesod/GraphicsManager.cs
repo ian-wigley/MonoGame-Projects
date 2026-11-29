@@ -71,6 +71,51 @@ public class GraphicsManager(Texture2D gamesprites, List<Enemy> enemies, List<Re
         }
     }
 
+    
+    public void ConfigureEnemies(rectangles: any, enemy: any, edibleWalls: any)
+    {
+        // Configure the walking enemies
+        this.m_enemies = [];
+        if (enemy != undefined) {
+            for (const en of enemy) {
+                if (en != undefined) {
+                    let obj: any = this.GetEnemy(en.name);
+                    let enemy: Enemy = new obj(en.x, en.y, en.speed, this.m_sprites, rectangles, this.m_screen, en.warpToScreen);
+                    enemy.Debug = true;
+                    enemy.EdibleWalls = edibleWalls;
+                    this.m_enemies.push(enemy);
+                }
+            }
+        }
+        // Configure the floating enemies
+        for (let j = 0; j < 3; j++) {
+            let floatingEnemies = Math.ceil(Math.random() * 6);
+            switch (floatingEnemies) {
+                case 1:
+                case 4:
+                    let springBear: SpringBear = new SpringBear(Math.max(200, this.Random(600)), this.Random(360), 1, this.m_sprites, rectangles, this.m_screen);
+                    springBear.Debug = true;
+                    this.m_enemies.push(springBear);
+                    break;
+                case 2:
+                case 5:
+                    let blueThingy: BlueThingy = new BlueThingy(Math.max(200, this.Random(600)), this.Random(360), 1, this.m_sprites, rectangles, this.m_screen);
+                    blueThingy.Debug = true;
+                    this.m_enemies.push(blueThingy);
+                    break;
+                case 6:
+                    let chasingEnemy: ChasingEnemy = new ChasingEnemy(300, 300, 1, this.m_sprites, rectangles, this.m_screen);
+                    chasingEnemy.Debug = true;
+                    this.m_enemies.push(chasingEnemy);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+    
+    
+    
     public void ConfigureEnemies(int belowScreenCounter)
     {
         for (var i = 0; i < 3; i++)
