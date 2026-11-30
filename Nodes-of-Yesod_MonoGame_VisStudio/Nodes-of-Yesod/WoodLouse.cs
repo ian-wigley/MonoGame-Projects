@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class WoodLouse : Enemy
+public class WoodLouse : BaseEnemy
 {
     public WoodLouse() : base(0, 0, 0, null, null)
     {
