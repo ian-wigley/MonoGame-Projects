@@ -1,10 +1,11 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class BlueThingy : Enemy
+public class BlueThingy : BaseEnemy
 {
     public BlueThingy() : base(0, 0, 0, null, null)
     {
@@ -14,7 +15,7 @@ public class BlueThingy : Enemy
         List<Rectangle> walls, List<Rectangle> platforms)
         : base(xPos, yPos, speedX, speedY, sprite, walls)
     {
-        base.platforms = platforms;
+        this.platforms = platforms;
         CurrentFrameX = 7;
         CurrentFrameY = 5;
         SheetSize = 7;
@@ -46,11 +47,10 @@ public class BlueThingy : Enemy
             }
         }
 
-        if (PositionY > 366 ||
-            PositionY < 0)
+        if (PositionY is > 366 or < 0)
             SpeedY *= -1;
 
-        if (PositionX > 750 || PositionX < 0) SpeedX *= -1;
+        if (PositionX is > 750 or < 0) SpeedX *= -1;
 
         //if (mWalls.Count > 0)
         //{
@@ -70,42 +70,38 @@ public class BlueThingy : Enemy
         //    }
         //}
 
-        foreach (var platform in platforms)
-            if (BlueThingyRect.Intersects(platform))
+        foreach (var platform in platforms.Where(platform => BlueThingyRect.Intersects(platform)))
+        {
+            //if (BlueThingyRect.Top >= platform.Bottom + 5 ||
+            //    BlueThingyRect.Top <= platform.Bottom + 5)
+            //{
+            //    PositionY += 5;
+            //    SpeedY *= -1;
+            //}
+            //if (BlueThingyRect.Right >= platform.Left + 3 ||
+            //    BlueThingyRect.Right <= platform.Left + 3)
+            //{
+            //    PositionX -= 5;
+            //    SpeedX *= -1;
+            //}
+            //if (BlueThingyRect.Left >= platform.Right + 3 ||
+            //    BlueThingyRect.Left <= platform.Right + 3)
+            //{
+            //    SpeedX *= -1;
+            //}
+            // # <- *
+            if (BlueThingyRect.Left == platform.Right - 3 ||
+                BlueThingyRect.Left == platform.Right - 2 ||
+                BlueThingyRect.Left == platform.Right - 1)
             {
-                //if (BlueThingyRect.Top >= platform.Bottom + 5 ||
-                //    BlueThingyRect.Top <= platform.Bottom + 5)
-                //{
-                //    PositionY += 5;
-                //    SpeedY *= -1;
-                //}
-                //if (BlueThingyRect.Right >= platform.Left + 3 ||
-                //    BlueThingyRect.Right <= platform.Left + 3)
-                //{
-                //    PositionX -= 5;
-                //    SpeedX *= -1;
-                //}
-                //if (BlueThingyRect.Left >= platform.Right + 3 ||
-                //    BlueThingyRect.Left <= platform.Right + 3)
-                //{
-                //    SpeedX *= -1;
-                //}
-                // # <- *
-                if (BlueThingyRect.Left == platform.Right - 3 ||
-                    BlueThingyRect.Left == platform.Right - 2 ||
-                    BlueThingyRect.Left == platform.Right - 1)
-                {
-                    PositionX += 5;
-                    SpeedX *= -1;
-                    break;
-                }
-
-                // * -> #
-                if (BlueThingyRect.Right == platform.Left - 3) SpeedX *= -1;
-
-                if (BlueThingyRect.Top == platform.Bottom + 3) SpeedY *= -1;
-
-                if (BlueThingyRect.Bottom == platform.Top - 3) SpeedY *= -1;
+                PositionX += 5;
+                SpeedX *= -1;
+                break;
             }
+
+            if (BlueThingyRect.Right == platform.Left - 3) SpeedX *= -1;
+            if (BlueThingyRect.Top == platform.Bottom + 3) SpeedY *= -1;
+            if (BlueThingyRect.Bottom == platform.Top - 3) SpeedY *= -1;
+        }
     }
 }
