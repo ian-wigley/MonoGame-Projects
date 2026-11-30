@@ -6,11 +6,11 @@ namespace Nodes_of_Yesod;
 internal class Earth(Texture2D sprite)
 {
     private const double ElapsedSecs = 0.1f;
-    private double animTimer;
     private const int EarthX = 600;
     private const int EarthY = 20;
     private const int SpriteHeight = 69;
-    private const int SpriteWidth = 64;   
+    private const int SpriteWidth = 64;
+    private double animTimer;
     private int earthFrame;
 
     private Rectangle EarthRect => new(earthFrame * SpriteWidth, 10 * SpriteHeight, SpriteWidth, SpriteHeight);
