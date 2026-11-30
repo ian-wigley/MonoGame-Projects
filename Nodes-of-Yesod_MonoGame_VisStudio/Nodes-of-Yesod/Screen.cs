@@ -16,9 +16,7 @@ public class Screen
     ];
 
     public List<Rectangle> RectangleList { get; set; } = [];
-
     public List<Enemy> Enemies { get; set; } = [];
-
     public List<EdibleWallData> EdibleWall { get; set; } = [];
 }
 
@@ -41,8 +39,19 @@ public class TileData
 public class EdibleWallData
 {
     public Rectangle Rect { get; set; }
-
     public List<int> TileIds { get; set; } = [];
     public int OtherScreen { get; set; }
     public List<int> OtherTiles { get; set; } = [];
+}
+
+public class Enemy: BaseEnemy
+{
+    public string name { get; set; }
+    public int x { get; set; }
+    public int y { get; set; }
+    public int speed { get; set; }
+    public override void Update(GameTime gameTime)
+    {
+        throw new System.NotImplementedException();
+    }
 }
