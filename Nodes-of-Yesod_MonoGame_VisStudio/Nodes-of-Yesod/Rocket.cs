@@ -6,9 +6,9 @@ namespace Nodes_of_Yesod;
 internal class Rocket(Texture2D sprite)
 {
     private const int MRocketFrame = 16;
-    private int mRocketX;
     private const int SpriteHeight = 69;
     private const int SpriteWidth = 64;
+    private int mRocketX;
 
     public Rectangle RocketRect => new(MRocketFrame * SpriteWidth, 7 * SpriteHeight, SpriteWidth, SpriteHeight);
 
