@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class GreenMeanie : Enemy
+public class GreenMeanie : BaseEnemy
 {
     public GreenMeanie() : base(0, 0, 0, null, null)
     {
