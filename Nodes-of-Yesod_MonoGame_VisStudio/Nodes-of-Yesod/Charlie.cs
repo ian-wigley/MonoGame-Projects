@@ -20,16 +20,16 @@ public class Charlie(
     int[,] toTheUnderground)
 {
     private const double ElapsedSecs = 0.1f;
-    private double animTimer;
-    private SpriteEffects flip = SpriteEffects.None;
-    private int belowScreenCounter;
-    private bool mTrip;
     private const int SpriteHeight = 69;
     private const int SpriteWidth = 64;
+    private double animTimer;
+    private int belowScreenCounter;
+    private SpriteEffects flip = SpriteEffects.None;
+    private Texture2D mCollisionRectangle = collisionRect;
+    private bool mTrip;
     private int summerSaultFrame;
     private Rectangle summerSaultRect;
-    private Texture2D mCollisionRectangle = collisionRect;
-    
+
     private Rectangle CharlieRect => new(XPosition + 20, YPosition, 30, 69);
 
     public Rectangle ColTileRect0 { get; set; }
@@ -97,10 +97,12 @@ public class Charlie(
         //spriteBatch.Draw(mCollisionRectangle, new Vector2(mXPosition + 20, mYPosition), Color.White);
 
         if (!SummerSaultJump)
-            spriteBatch.Draw(gameSprites, new Vector2(XPosition, YPosition), gameSpritesRect, Color.White, 0, Vector2.Zero,
+            spriteBatch.Draw(gameSprites, new Vector2(XPosition, YPosition), gameSpritesRect, Color.White, 0,
+                Vector2.Zero,
                 1.0f, flip, 0);
         else
-            spriteBatch.Draw(gameSprites, new Vector2(XPosition, YPosition), summerSaultRect, Color.White, 0, Vector2.Zero,
+            spriteBatch.Draw(gameSprites, new Vector2(XPosition, YPosition), summerSaultRect, Color.White, 0,
+                Vector2.Zero,
                 1.0f, flip, 0);
     }
 
@@ -119,10 +121,11 @@ public class Charlie(
         if (!belowMoon) return;
         if (Falling && !SummerSaultJump)
         {
-            foreach (var _ in plats.Where(platforms => CharlieRect.Intersects(platforms) && (CharlieRect.Bottom == platforms.Top ||
-                         CharlieRect.Bottom == platforms.Top + 1 ||
-                         CharlieRect.Bottom == platforms.Top + 2 ||
-                         CharlieRect.Bottom == platforms.Top + 3)))
+            foreach (var _ in plats.Where(platforms => CharlieRect.Intersects(platforms) &&
+                                                       (CharlieRect.Bottom == platforms.Top ||
+                                                        CharlieRect.Bottom == platforms.Top + 1 ||
+                                                        CharlieRect.Bottom == platforms.Top + 2 ||
+                                                        CharlieRect.Bottom == platforms.Top + 3)))
             {
                 Falling = false;
                 break;
