@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class Fire : Enemy
+public class Fire : BaseEnemy
 {
     public Fire() : base(0, 0, 0, null, null)
     {
@@ -21,7 +21,7 @@ public class Fire : Enemy
         millisecondsPerFrame = 100;
         rect = new Rectangle((int)PositionX, (int)PositionY, 64, 69);
     }
-    
+
     public override void Update(GameTime gameTime)
     {
         timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
