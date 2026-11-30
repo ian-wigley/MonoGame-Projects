@@ -4,11 +4,11 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-internal class RedSpaceman : Enemy
+internal class RedSpaceman : BaseEnemy
 {
-    private int mRedSpacemanFrame = 17;
     private readonly int mRedSpacemanX;
     private readonly int mRedSpacemanY;
+    private int mRedSpacemanFrame = 17;
 
     public RedSpaceman() : base(0, 0, 0, null, null)
     {
