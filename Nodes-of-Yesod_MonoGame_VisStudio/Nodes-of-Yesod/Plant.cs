@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class Plant : Enemy
+public class Plant : BaseEnemy
 {
     public Plant() : base(0, 0, 0, null, null)
     {
@@ -13,7 +13,7 @@ public class Plant : Enemy
     public Plant(float xPos, float yPos, float speedX, Texture2D sprite, List<Rectangle> walls)
         : base(xPos, yPos, speedX, 1.0f, sprite, walls)
     {
-        base.sprite = sprite;
+        this.sprite = sprite;
         CurrentFrameX = 2;
         CurrentFrameY = 9;
         SheetSize = 3;
@@ -30,6 +30,7 @@ public class Plant : Enemy
             timeSinceLastFrame = 0;
             CurrentFrameX++;
         }
+
         if (CurrentFrameX >= 6) CurrentFrameX = 0;
     }
 
