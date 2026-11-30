@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class SpringBear : Enemy
+public class SpringBear : BaseEnemy
 {
     public SpringBear() : base(0, 0, 0, null, null)
     {
@@ -16,7 +16,7 @@ public class SpringBear : Enemy
         List<Rectangle> walls, List<Rectangle> platforms)
         : base(posX, posY, speedX, speedY, sprite, walls)
     {
-        base.platforms = platforms;
+        this.platforms = platforms;
         frameSize = new Point(64, 69);
         CurrentFrameX = 4;
         CurrentFrameY = 4;
@@ -33,8 +33,7 @@ public class SpringBear : Enemy
         PositionX += SpeedX;
         PositionY += SpeedY;
 
-        if (PositionY > 366 ||
-            PositionY < 0)
+        if (PositionY is > 366 or < 0)
             SpeedY *= -1;
 
         if (PositionX is > 750 or < 0) SpeedX *= -1;
