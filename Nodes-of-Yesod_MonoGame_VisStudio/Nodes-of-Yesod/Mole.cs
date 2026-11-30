@@ -8,12 +8,12 @@ namespace Nodes_of_Yesod;
 public class Mole(Texture2D sprite, List<Rectangle> walls, List<Rectangle> edibleWalls, int[,] toTheUnderground)
 {
     private const double ElapsedSecs = 0.1f;
+    private const int SpriteHeight = 69;
+    private const int SpriteWidth = 64;
     private double animTimer;
     private SpriteEffects flip = SpriteEffects.None;
     private int mBelowScreenCounter;
     private int mMoleFrame;
-    private const int SpriteHeight = 69;
-    private const int SpriteWidth = 64;
 
     private List<Rectangle> mWalls = walls;
 
@@ -57,7 +57,9 @@ public class Mole(Texture2D sprite, List<Rectangle> walls, List<Rectangle> edibl
 
     private void Collisions(int screenCounter)
     {
-        foreach (var span in from ed in edibleWalls where MoleCollisionRect.Intersects(ed) select mBelowScreenCounter * 10)
+        foreach (var span in from ed in edibleWalls
+                 where MoleCollisionRect.Intersects(ed)
+                 select mBelowScreenCounter * 10)
             for (var i = span; i < span + 13; i++)
                 switch (MolePosX)
                 {
