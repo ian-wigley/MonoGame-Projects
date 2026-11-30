@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class Caterpillar : Enemy
+public class Caterpillar : BaseEnemy
 {
     public Caterpillar() : base(0, 0, 0, null, null)
     {
