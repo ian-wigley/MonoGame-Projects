@@ -4,11 +4,11 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-internal class WhirlWind : Enemy
+internal class WhirlWind : BaseEnemy
 {
-    private int mWhirlWindFrame = 17;
     private readonly int mWhirlWindX;
     private readonly int mWhirlWindY;
+    private int mWhirlWindFrame = 17;
 
     public WhirlWind() : base(0, 0, 0, null, null)
     {
