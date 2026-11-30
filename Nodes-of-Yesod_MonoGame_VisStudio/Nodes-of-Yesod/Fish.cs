@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class Fish : Enemy
+public class Fish : BaseEnemy
 {
     public Fish() : base(0, 0, 0, null, null)
     {
@@ -44,8 +44,7 @@ public class Fish : Enemy
             }
         }
 
-        if (PositionY > 400 ||
-            PositionY < 0)
+        if (PositionY is > 400 or < 0)
             SpeedY *= -1;
 
         foreach (var _ in walls.Where(wallRects => FishRect.Intersects(wallRects)))
