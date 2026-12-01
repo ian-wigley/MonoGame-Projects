@@ -1,10 +1,12 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
+[JsonDerivedType(typeof(Fish), "Fish")]
 public class Fish : BaseEnemy
 {
     public Fish() : base(0, 0, 0, null, null)
@@ -47,7 +49,7 @@ public class Fish : BaseEnemy
         if (PositionY is > 400 or < 0)
             SpeedY *= -1;
 
-        foreach (var _ in walls.Where(wallRects => FishRect.Intersects(wallRects)))
+        foreach (var _ in Walls.Where(wallRects => FishRect.Intersects(wallRects)))
             if (SpeedX > 0)
             {
                 PositionX -= 5;
