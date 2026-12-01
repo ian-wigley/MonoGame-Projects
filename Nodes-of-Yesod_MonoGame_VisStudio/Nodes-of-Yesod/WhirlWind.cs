@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
+[JsonDerivedType(typeof(WhirlWind), "WhirlWind")]
 internal class WhirlWind : BaseEnemy
 {
     private readonly int mWhirlWindX;
@@ -40,6 +42,6 @@ internal class WhirlWind : BaseEnemy
 
     public new void Draw(SpriteBatch spriteBatch)
     {
-        spriteBatch.Draw(sprite, new Vector2(mWhirlWindX, mWhirlWindY), WhirlWindRect, Color.White);
+        spriteBatch.Draw(Sprite, new Vector2(mWhirlWindX, mWhirlWindY), WhirlWindRect, Color.White);
     }
 }
