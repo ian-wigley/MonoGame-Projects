@@ -1,10 +1,12 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
+[JsonDerivedType(typeof(SpringBear), "SpringBear")]
 public class SpringBear : BaseEnemy
 {
     public SpringBear() : base(0, 0, 0, null, null)
@@ -55,8 +57,8 @@ public class SpringBear : BaseEnemy
         }
 
         // Wall Collision check
-        if (walls.Count > 0)
-            foreach (var wallRects in walls)
+        if (Walls.Count > 0)
+            foreach (var wallRects in Walls)
             {
                 if (wallRects.X == 62 && PositionX <= 100)
                 {
