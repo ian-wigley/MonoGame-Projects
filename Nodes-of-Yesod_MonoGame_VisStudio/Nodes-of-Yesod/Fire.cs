@@ -1,10 +1,12 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
+[JsonDerivedType(typeof(Fire), "Fire")]
 public class Fire : BaseEnemy
 {
     public Fire() : base(0, 0, 0, null, null)
@@ -35,7 +37,7 @@ public class Fire : BaseEnemy
             if (CurrentFrameX >= 10 + SheetSize) CurrentFrameX = 10;
         }
 
-        foreach (var _ in walls.Where(wallRects => rect.Intersects(wallRects)))
+        foreach (var _ in Walls.Where(wallRects => rect.Intersects(wallRects)))
             if (speed > 0)
             {
                 PositionX -= 5;
