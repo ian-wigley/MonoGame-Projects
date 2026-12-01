@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
+[JsonDerivedType(typeof(RedSpaceman), "RedSpaceman")]
 internal class RedSpaceman : BaseEnemy
 {
     private readonly int mRedSpacemanX;
@@ -40,6 +42,6 @@ internal class RedSpaceman : BaseEnemy
 
     public new void Draw(SpriteBatch spriteBatch)
     {
-        spriteBatch.Draw(sprite, new Vector2(mRedSpacemanX, mRedSpacemanY), RedSpacemanRect, Color.White);
+        spriteBatch.Draw(Sprite, new Vector2(mRedSpacemanX, mRedSpacemanY), RedSpacemanRect, Color.White);
     }
 }
