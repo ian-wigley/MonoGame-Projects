@@ -27,7 +27,8 @@ public class Yesod : Game
 
     // Mole edible
     private readonly List<Rectangle> edibleWalls = [];
-    private readonly List<Enemy> enemies = [];
+    
+    private readonly List<BaseEnemy> enemies = [];
 
     private readonly GraphicsDeviceManager graphics;
 
@@ -48,7 +49,7 @@ public class Yesod : Game
     private int alchiem;
 
     private double animTimer;
-    private bool belowMoon;
+    private bool belowMoonSurface;
 
     private Texture2D collisionTile;
 
@@ -61,18 +62,17 @@ public class Yesod : Game
     private Texture2D gameSprites;
 
     private Rectangle gameSpritesRect;
+
+    private ResourceManager resourceManager;
     private int heartBeatFrame = 8;
     private Rectangle heartBeatRect;
     private double heartBeatTimer;
     private bool jumpRight;
-
-    private GraphicsManager graphicsManager;
-    private Charlie man;
+    private Charlie charlie;
     private int minutes;
     private Mole mole;
 
     private bool moleManAlive;
-    private Texture2D tiles;
     private KeyboardState oldState;
     private Texture2D panel;
     private Rocket rocket;
@@ -81,10 +81,17 @@ public class Yesod : Game
     private SpriteBatch spriteBatch;
 
     private int tempY;
+    private Texture2D tiles;
 
     //private Rectangle test;
     private bool trip;
 
+    
+    private int row = 0;
+    private int column = 0;
+    private bool screenChange = false;
+    
+    
     public Yesod()
     {
         graphics = new GraphicsDeviceManager(this);
@@ -105,128 +112,77 @@ public class Yesod : Game
     {
         spriteBatch = new SpriteBatch(GraphicsDevice);
         gameSprites = Content.Load<Texture2D>("sprites");
-        graphicsManager = new GraphicsManager(gameSprites, enemies, walls, platform);
+        resourceManager = new ResourceManager(gameSprites, enemies, walls, platform);
 
         //Debugging Image
         var colRect = Content.Load<Texture2D>("charlieTile");
+        
         panel = Content.Load<Texture2D>("panel");
         tiles = Content.Load<Texture2D>("tiles");
         collisionTile = Content.Load<Texture2D>("collisionTile");
         frontScreen = Content.Load<Texture2D>("nodesStartScreen");
         font = Content.Load<SpriteFont>("font");
 
-        man = new Charlie(150, 350, 3, gameSprites, colRect, walls, rects, platform, edibleWalls, 
-            alchiems, roof, graphicsManager.LevelTiles);
+        charlie = new Charlie(150, 350, 3, gameSprites, colRect, walls, rects, platform, edibleWalls,
+            alchiems, roof, resourceManager.LevelTiles);
         rocket = new Rocket(gameSprites);
         earth = new Earth(gameSprites);
-        mole = new Mole(gameSprites, walls, edibleWalls, graphicsManager.LevelTiles);
+        mole = new Mole(gameSprites, walls, edibleWalls, resourceManager.LevelTiles);
 
-        await graphicsManager.LoadJsonLevel();
+        await resourceManager.LoadJsonLevel();
     }
 
+    private void ChangeScreen()
+    {
+        UpdateScreenCounter();
+        // this.InitialiseScreen();
+        // let clone = [...this.screen.rectangleList];
+        // this.rects = clone;
+        // this.charlie.Plats = this.rects;
+        if (belowMoonSurface) resourceManager.ConfigureEnemies(screenCounter);
+        // if (this.screen.name.includes("BelowMoon")) {
+        //     this.walkingEnemies = this.screen.enemies;
+        //     this.edibleWalls = this.screen.edibleWall;
+        //     this.resourceManager.ConfigureEnemies(this.rects, this.walkingEnemies, this.edibleWalls);
+        //     this.edibleWalls.forEach(ed => { this.rects.push(ed); });
+        // }
+        screenChange = false;
+    }
+
+    private void UpdateScreenCounter() {
+        screenCounter = row + column;
+    }
+    
     protected override void Update(GameTime gameTime)
     {
         UpdateInput();
-        if (man.XPosition < 50)
-        {
-            if (screenCounter > 0)
-            {
-                screenCounter -= 1;
-                man.XPosition = edibleWalls.Count > 0 ? 740 : 680;
-            }
-            else
-            {
-                screenCounter = 15;
-                man.XPosition = 740;
-            }
-
-            ClearAll();
-            if (belowMoon) graphicsManager.ConfigureEnemies(screenCounter);
+        UpdateHorizontalScreens();
+        UpdateVerticalScreens();
+        if (screenChange) {
+            ChangeScreen();
         }
-
-        if (man.XPosition > 750)
-        {
-            if (screenCounter < 15)
-            {
-                screenCounter += 1;
-            }
-            else
-            {
-                screenCounter = 0;
-            }
-
-            man.XPosition = 55;
-            ClearAll();
-            graphicsManager.ConfigureEnemies(screenCounter);
-        }
-
+        
         gameSpritesRect = new Rectangle(currentFrame * SpriteWidth, 0, SpriteWidth, SpriteHeight);
         heartBeatRect = new Rectangle(heartBeatFrame * SpriteWidth, 9 * SpriteHeight, SpriteWidth, SpriteHeight);
-
-        //test = new Rectangle(0, 0, 40, 30);
+        // test = new Rectangle(0, 0, 40, 30);
 
         heartBeatTimer += ElapsedSecs;
-        if (heartBeatTimer > 0.4)
+        if (heartBeatTimer > 0.6)
         {
             heartBeatTimer = 0;
-            heartBeatFrame++;
+            heartBeatFrame = heartBeatFrame % 6 + 1;
         }
 
-        if (heartBeatFrame >= 6) heartBeatFrame = 0;
-
-        if (belowMoon && man.Falling)
+        switch (belowMoonSurface)
         {
-            if (man.YPosition < 12) graphicsManager.ConfigureEnemies(screenCounter);
-            man.YPosition += 2;
-            if (man.YPosition >= 425)
-            {
-                man.YPosition = 20;
-                man.WalkingOnFloor = false;
-                screenCounter += 16;
-                ClearAll();
-                graphicsManager.ConfigureEnemies(screenCounter);
-            }
-
-            // if (man.YPosition <= 15 && screenCounter > 15) //belowScreenCounter > 15)
-            // {
-            //     man.YPosition = 400;
-            //     //belowScreenCounter -= 16;
-            //     screenCounter -= 16;
-            //     man.Jump = false;
-            //     clearAll();
-            // }
-        }
-
-        if (belowMoon && !man.Falling)
-        {
-            // Allow us to jump out from under the moon surface....
-            if (man.YPosition <= 30 && screenCounter < 15)
-            {
-                man.Falling = false;
-                man.WalkingOnFloor = false;
-                belowMoon = false;
-                man.YPosition = 250;
-                ClearAll();
-                screenCounter = 0;
-                graphicsManager.ConfigureEnemies(screenCounter);
-            }
-
-            if (man.YPosition <= 15 && screenCounter > 15)
-            {
-                man.YPosition = 400;
-                screenCounter -= 16;
-                man.Jump = false;
-                ClearAll();
-            }
-        }
-
-        switch (belowMoon)
-        {
+            case false:
+                earth.Update(gameTime);
+                break;
             case true:
             {
                 foreach (var en in enemies)
                     if (en is ChasingEnemy chaser)
-                        chaser.Update(gameTime, new Vector2(man.XPosition, man.YPosition));
+                        chaser.Update(gameTime, new Vector2(charlie.X, charlie.Y));
                     else
                         en.Update(gameTime);
 
@@ -238,19 +194,16 @@ public class Yesod : Game
                 //testList.Clear();
                 if (roof.Count > 0) roof.Clear();
 
-                graphicsManager.Screens[screenCounter].Tiles
+                resourceManager.Screens[screenCounter].Tiles
                     .ForEach(i => { platform.Add(i.TileDestination); });
                 break;
             }
-            case false:
-                earth.Update(gameTime);
-                break;
         }
 
         if (moleManAlive) mole.Update(gameTime, screenCounter, screenCounter);
 
-        man.Update(tempY, jumpRight, ref belowMoon, ref trip, ref screenCounter,
-            ref screenCounter, ref alchiem);
+        charlie.Update(tempY, jumpRight, ref belowMoonSurface, ref trip, ref screenCounter, ref screenCounter, 
+            ref alchiem, ref column, ref screenChange);
 
         rocket.Update(gameTime);
 
@@ -260,6 +213,116 @@ public class Yesod : Game
         base.Update(gameTime);
     }
 
+    private void UpdateHorizontalScreens()
+    {
+        if (charlie.X < 5) {
+            if (row > 0) {
+                row = (row - 1) % 15;
+            }
+            else {
+                row = 15;
+            }
+            charlie.X = 680;
+            screenChange = true;
+        }
+
+        if (charlie.X <= 750) return;
+        if (row < 15) {
+            row += 1;
+        }
+        else {
+            row = 0;
+        }
+        charlie.X = 10;
+        screenChange = true;
+
+        // if (charlie.X < 50)
+        // {
+        //     if (screenCounter > 0)
+        //     {
+        //         screenCounter -= 1;
+        //         charlie.X = edibleWalls.Count > 0 ? 740 : 680;
+        //     }
+        //     else
+        //     {
+        //         screenCounter = 15;
+        //         charlie.X = 740;
+        //     }
+        //
+        //     ClearAll();
+        //     if (belowMoonSurface) resourceManager.ConfigureEnemies(screenCounter);
+        // }
+        //
+        // if (charlie.X > 750)
+        // {
+        //     if (screenCounter < 15)
+        //         screenCounter += 1;
+        //     else
+        //         screenCounter = 0;
+        //
+        //     charlie.X = 55;
+        //     ClearAll();
+        //     resourceManager.ConfigureEnemies(screenCounter);
+        // }
+    }
+    
+    private void UpdateVerticalScreens()
+    {
+        if (!charlie.Falling) return;
+        charlie.Y += 2; //charlie.GetVelocityY(2);
+        if (charlie.Y < 430 || charlie.Jumping) return;
+        charlie.Y = 20;
+        charlie.Walking = false;
+        column += 16;
+        //this.clearAll();
+        screenChange = true;
+
+        // if (belowMoonSurface && charlie.Falling)
+        // {
+        //     if (charlie.Y < 12) resourceManager.ConfigureEnemies(screenCounter);
+        //     charlie.Y += 2;
+        //     if (charlie.Y >= 425)
+        //     {
+        //         charlie.Y = 20;
+        //         charlie.Walking = false;
+        //         screenCounter += 16;
+        //         ClearAll();
+        //         resourceManager.ConfigureEnemies(screenCounter);
+        //     }
+        //
+        //     // if (man.YPosition <= 15 && screenCounter > 15) //belowScreenCounter > 15)
+        //     // {
+        //     //     man.YPosition = 400;
+        //     //     //belowScreenCounter -= 16;
+        //     //     screenCounter -= 16;
+        //     //     man.Jump = false;
+        //     //     clearAll();
+        //     // }
+        // }
+
+        // if (belowMoonSurface && !charlie.Falling)
+        // {
+        //     // Allow us to jump out from under the moon surface....
+        //     if (charlie.Y <= 30 && screenCounter < 15)
+        //     {
+        //         charlie.Falling = false;
+        //         charlie.Walking = false;
+        //         belowMoonSurface = false;
+        //         charlie.Y = 250;
+        //         ClearAll();
+        //         screenCounter = 0;
+        //         resourceManager.ConfigureEnemies(screenCounter);
+        //     }
+        //
+        //     if (charlie.Y <= 15 && screenCounter > 15)
+        //     {
+        //         charlie.Y = 400;
+        //         screenCounter -= 16;
+        //         charlie.Jump = false;
+        //         ClearAll();
+        //     }
+        // }
+    }
 
     protected override void Draw(GameTime gameTime)
     {
@@ -280,7 +343,7 @@ public class Yesod : Game
 
         else
         {
-            graphicsManager.Screens[screenCounter].Tiles.ForEach(i =>
+            resourceManager.Screens[screenCounter].Tiles.ForEach(i =>
             {
                 spriteBatch.Draw(
                     tiles,
@@ -289,30 +352,30 @@ public class Yesod : Game
                     Color.White);
             });
 
-            switch (belowMoon)
+            switch (belowMoonSurface)
             {
                 case false:
                 {
                     if (rocket.RocketScreen == screenCounter) rocket.Draw(spriteBatch);
-                    if (graphicsManager.HoleArray0[screenCounter, 0] == 0)
+                    if (resourceManager.HoleArray0[screenCounter, 0] == 0)
                     {
-                        man.ColTileRect0 = new Rectangle(340, 400, 20, 18);
-                        spriteBatch.Draw(collisionTile, new Vector2(Hole0X + 20.0f, HolesY + 15.0f), man.ColTileRect0,
+                        charlie.ColTileRect0 = new Rectangle(340, 400, 20, 18);
+                        spriteBatch.Draw(collisionTile, new Vector2(Hole0X + 20.0f, HolesY + 15.0f), charlie.ColTileRect0,
                             Color.White);
                     }
 
-                    if (graphicsManager.HoleArray0[screenCounter, 0] != 0)
-                        man.ColTileRect0 = new Rectangle(340, 0, 20, 18);
+                    if (resourceManager.HoleArray0[screenCounter, 0] != 0)
+                        charlie.ColTileRect0 = new Rectangle(340, 0, 20, 18);
 
-                    if (graphicsManager.HoleArray1[screenCounter, 0] == 0)
+                    if (resourceManager.HoleArray1[screenCounter, 0] == 0)
                     {
-                        man.ColTileRect1 = new Rectangle(540, 415, 20, 18);
-                        spriteBatch.Draw(collisionTile, new Vector2(Hole1X + 20.0f, HolesY + 15.0f), man.ColTileRect1,
+                        charlie.ColTileRect1 = new Rectangle(540, 415, 20, 18);
+                        spriteBatch.Draw(collisionTile, new Vector2(Hole1X + 20.0f, HolesY + 15.0f), charlie.ColTileRect1,
                             Color.White);
                     }
 
-                    if (graphicsManager.HoleArray1[screenCounter, 0] != 0)
-                        man.ColTileRect1 = new Rectangle(340, 0, 20, 18);
+                    if (resourceManager.HoleArray1[screenCounter, 0] != 0)
+                        charlie.ColTileRect1 = new Rectangle(340, 0, 20, 18);
                     break;
                 }
                 case true:
@@ -436,13 +499,13 @@ public class Yesod : Game
             }
 
             if (moleManAlive) mole.Draw(spriteBatch);
-            man.Draw(spriteBatch, gameSpritesRect);
+            charlie.Draw(spriteBatch, gameSpritesRect);
             spriteBatch.DrawString(font, "Screen counter : " + screenCounter, new Vector2(0.0f, 30.0f), Color.White);
 
             spriteBatch.Draw(panel, new Vector2(30, 550), Color.White);
             spriteBatch.Draw(gameSprites, new Vector2(390.0f, 535.0f), heartBeatRect, Color.White);
             spriteBatch.DrawString(font, "" + alchiem, new Vector2(250.0f, 555.0f), Color.White);
-            spriteBatch.DrawString(font, "" + man.Lives, new Vector2(395.0f, 555.0f), Color.White);
+            spriteBatch.DrawString(font, "" + charlie.Lives, new Vector2(395.0f, 555.0f), Color.White);
 
             switch (seconds)
             {
@@ -453,13 +516,16 @@ public class Yesod : Game
                     spriteBatch.DrawString(font, "00:" + seconds, new Vector2(635.0f, 555.0f), Color.White);
                     break;
             }
+
             switch (seconds)
             {
                 case < 10 when minutes > 0:
-                    spriteBatch.DrawString(font, "0" + minutes + ":0" + seconds, new Vector2(635.0f, 555.0f), Color.White);
+                    spriteBatch.DrawString(font, "0" + minutes + ":0" + seconds, new Vector2(635.0f, 555.0f),
+                        Color.White);
                     break;
                 case >= 10 when minutes > 0:
-                    spriteBatch.DrawString(font, "0" + minutes + ":" + seconds, new Vector2(635.0f, 555.0f), Color.White);
+                    spriteBatch.DrawString(font, "0" + minutes + ":" + seconds, new Vector2(635.0f, 555.0f),
+                        Color.White);
                     break;
             }
         }
@@ -501,20 +567,20 @@ public class Yesod : Game
                 keyboard.IsKeyDown(Keys.Escape))
                 Exit();
 
-            if (keyboard.IsKeyDown(Keys.M) && belowMoon)
+            if (keyboard.IsKeyDown(Keys.M) && belowMoonSurface)
             {
-                mole.MolePosX = man.XPosition;
-                mole.MolePosY = man.YPosition;
+                mole.MolePosX = charlie.X;
+                mole.MolePosY = charlie.Y;
                 moleManAlive = true;
             }
 
             if (keyboard.IsKeyDown(Keys.N)) moleManAlive = false;
 
             if (gamePad.DPad.Left == ButtonState.Pressed ||
-                (keyboard.IsKeyDown(Keys.Left) && !man.Falling && !moleManAlive))
+                (keyboard.IsKeyDown(Keys.Left) && !charlie.Falling && !moleManAlive))
             {
-                man.FacingLeft = true;
-                man.XPosition -= 2;
+                charlie.FacingLeft = true;
+                charlie.X -= 2;
                 animTimer += ElapsedSecs;
                 if (animTimer > 0.6)
                 {
@@ -532,12 +598,11 @@ public class Yesod : Game
                 mole.MolePosX -= 2;
             }
 
-
             if (gamePad.DPad.Right == ButtonState.Pressed ||
-                (keyboard.IsKeyDown(Keys.Right) && !man.Falling && !moleManAlive))
+                (keyboard.IsKeyDown(Keys.Right) && !charlie.Falling && !moleManAlive))
             {
-                man.XPosition += 2;
-                man.FacingLeft = false;
+                charlie.X += 2;
+                charlie.FacingLeft = false;
 
                 animTimer += ElapsedSecs;
                 if (animTimer > 0.6)
@@ -565,41 +630,43 @@ public class Yesod : Game
                 mole.MolePosY -= 2;
 
             if (keyboard.IsKeyDown(Keys.Right) && keyboard.IsKeyDown(Keys.LeftControl)
-                                               && oldState.IsKeyUp(Keys.LeftControl) && !man.Falling)
+                                               && oldState.IsKeyUp(Keys.LeftControl) && !charlie.Falling)
             {
-                man.WalkingOnFloor = false;
-                man.SummerSaultJump = true;
+                charlie.Walking = false;
+                charlie.SummerSaultJump = true;
                 jumpRight = true;
                 trip = true;
             }
 
             if (keyboard.IsKeyDown(Keys.Left) && keyboard.IsKeyDown(Keys.LeftControl)
-                                              && oldState.IsKeyUp(Keys.LeftControl) && !man.Falling)
+                                              && oldState.IsKeyUp(Keys.LeftControl) && !charlie.Falling)
             {
-                man.WalkingOnFloor = false;
-                man.SummerSaultJump = true;
+                charlie.Walking = false;
+                charlie.SummerSaultJump = true;
                 jumpRight = false;
                 trip = true;
             }
 
             if (keyboard.IsKeyDown(Keys.F1))
             {
-                man.Falling = false;
-                man.WalkingOnFloor = false;
-                belowMoon = false;
-                man.XPosition = 100;
-                man.YPosition = 350;
+                charlie.Falling = false;
+                charlie.Walking = false;
+                belowMoonSurface = false;
+                charlie.X = 100;
+                charlie.Y = 350;
                 screenCounter = 0;
+                row = 0;
+                column = 0;
                 ClearAll();
             }
 
-            if (keyboard.IsKeyDown(Keys.F2)) man.Falling = false;
+            if (keyboard.IsKeyDown(Keys.F2)) charlie.Falling = false;
 
             if (gamePad.Buttons.A == ButtonState.Pressed || (keyboard.IsKeyDown(Keys.LeftControl)
-                                                             && belowMoon && !man.Falling && !man.SummerSaultJump))
+                                                             && belowMoonSurface && !charlie.Falling && !charlie.SummerSaultJump))
             {
-                tempY = man.YPosition;
-                man.Jump = true;
+                tempY = charlie.Y;
+                charlie.Jumping = true;
             }
 
             oldState = keyboard;
