@@ -1,10 +1,12 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
+[JsonDerivedType(typeof(BlueThingy), "BlueThingy")]
 public class BlueThingy : BaseEnemy
 {
     public BlueThingy() : base(0, 0, 0, null, null)
