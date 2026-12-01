@@ -1,11 +1,13 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class Alf : Enemy
+[JsonDerivedType(typeof(Alf), "Alf")]
+public class Alf : BaseEnemy
 {
     private bool turning;
 
@@ -39,7 +41,7 @@ public class Alf : Enemy
                 CurrentFrameX = 0;
         }
 
-        foreach (var wallRects in walls.Where(wallRects => AlfRect.Intersects(wallRects)))
+        foreach (var wallRects in Walls.Where(wallRects => AlfRect.Intersects(wallRects)))
             if (speed > 0)
             {
                 Turning();
