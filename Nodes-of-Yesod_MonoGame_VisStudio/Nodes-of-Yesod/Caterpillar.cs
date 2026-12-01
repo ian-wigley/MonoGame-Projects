@@ -1,10 +1,12 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
+[JsonDerivedType(typeof(Caterpillar), "Caterpillar")]
 public class Caterpillar : BaseEnemy
 {
     public Caterpillar() : base(0, 0, 0, null, null)
@@ -35,7 +37,7 @@ public class Caterpillar : BaseEnemy
             if (CurrentFrameX >= SheetSize) CurrentFrameX = 0;
         }
 
-        foreach (var _ in walls.Where(wallRects => CaterpillarRect.Intersects(wallRects)))
+        foreach (var _ in Walls.Where(wallRects => CaterpillarRect.Intersects(wallRects)))
             if (speed > 0)
             {
                 PositionX -= 5;
