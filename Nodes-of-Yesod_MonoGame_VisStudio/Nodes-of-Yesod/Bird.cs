@@ -1,10 +1,12 @@
 ﻿using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class Bird : Enemy
+[JsonDerivedType(typeof(Bird), "Bird")]
+public class Bird : BaseEnemy
 {
     public Bird() : base(0, 0, 0, null, null)
     {
@@ -35,7 +37,7 @@ public class Bird : Enemy
             if (CurrentFrameX >= 14 + SheetSize) CurrentFrameX = 14;
         }
 
-        foreach (var wallRects in walls)
+        foreach (var wallRects in Walls)
             if (BirdRect.Intersects(wallRects))
             {
                 if (speed > 0)
