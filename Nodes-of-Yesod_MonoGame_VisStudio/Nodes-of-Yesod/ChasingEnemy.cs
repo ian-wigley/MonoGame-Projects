@@ -1,10 +1,12 @@
 ﻿using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-public class ChasingEnemy : Enemy
+[JsonDerivedType(typeof(ChasingEnemy), "ChasingEnemy")]
+public class ChasingEnemy : BaseEnemy
 {
     public ChasingEnemy() : base(0, 0, 0, null, null)
     {
