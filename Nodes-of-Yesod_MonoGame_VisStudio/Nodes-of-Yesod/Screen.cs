@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
@@ -6,9 +7,9 @@ namespace Nodes_of_Yesod;
 
 public class Screen
 {
-    public string Name { get; set; } = string.Empty;
-    public string Comment { get; set; } = string.Empty;
-    public int ScreenCounter { get; set; }
+    // public string Name { get; set; } = string.Empty;
+    // public string Comment { get; set; } = string.Empty;
+    // public int ScreenCounter { get; set; }
 
     public List<TileData> Tiles { get; set; } =
     [
@@ -16,7 +17,7 @@ public class Screen
     ];
 
     public List<Rectangle> RectangleList { get; set; } = [];
-    public List<Enemy> Enemies { get; set; } = [];
+    public List<BaseEnemy> Enemies { get; set; } = [];
     public List<EdibleWallData> EdibleWall { get; set; } = [];
 }
 
@@ -44,14 +45,15 @@ public class EdibleWallData
     public List<int> OtherTiles { get; set; } = [];
 }
 
-public class Enemy: BaseEnemy
-{
-    public string name { get; set; }
-    public int x { get; set; }
-    public int y { get; set; }
-    public int speed { get; set; }
-    public override void Update(GameTime gameTime)
-    {
-        throw new System.NotImplementedException();
-    }
-}
+// public class Enemy : BaseEnemy
+// {
+//     public string name { get; set; }
+//     public int x { get; set; }
+//     public int y { get; set; }
+//     public int speed { get; set; }
+//
+//     public override void Update(GameTime gameTime)
+//     {
+//         throw new NotImplementedException();
+//     }
+// }
