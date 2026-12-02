@@ -33,7 +33,6 @@ public class TileData
     public int Dh { get; set; }
 
     [JsonIgnore] public Rectangle TileDestination => new(Dx, Dy, Dw, Dh);
-
     [JsonIgnore] public Rectangle TileSource => new(Sx, Sy, Sw, Sh);
 }
 
@@ -44,16 +43,3 @@ public class EdibleWallData
     public int OtherScreen { get; set; }
     public List<int> OtherTiles { get; set; } = [];
 }
-
-// public class Enemy : BaseEnemy
-// {
-//     public string name { get; set; }
-//     public int x { get; set; }
-//     public int y { get; set; }
-//     public int speed { get; set; }
-//
-//     public override void Update(GameTime gameTime)
-//     {
-//         throw new NotImplementedException();
-//     }
-// }
