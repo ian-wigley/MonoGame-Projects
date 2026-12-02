@@ -5,10 +5,12 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
+// [JsonDerivedType(typeof(BlueThingy), "BlueThingy")]
+// [JsonDerivedType(typeof(SpringBear), "SpringBear")]
+
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "name")]
 [JsonDerivedType(typeof(Alf), "Alf")]
 [JsonDerivedType(typeof(Bird), "Bird")]
-[JsonDerivedType(typeof(BlueThingy), "BlueThingy")]
 [JsonDerivedType(typeof(Caterpillar), "Caterpillar")]
 [JsonDerivedType(typeof(ChasingEnemy), "ChasingEnemy")]
 [JsonDerivedType(typeof(CockRoach), "CockRoach")]
@@ -17,15 +19,24 @@ namespace Nodes_of_Yesod;
 [JsonDerivedType(typeof(GreenMeanie), "GreenMeanie")]
 [JsonDerivedType(typeof(Plant), "Plant")]
 [JsonDerivedType(typeof(RedSpaceman), "RedSpaceman")]
-[JsonDerivedType(typeof(SpringBear), "SpringBear")]
 [JsonDerivedType(typeof(TelePort), "TelePort")]
 [JsonDerivedType(typeof(WhirlWind), "WhirlWind")]
 [JsonDerivedType(typeof(WoodLouse), "WoodLouse")]
 public abstract class BaseEnemy
 {
-    
+
+
     protected const int SpriteWidth = 64;
     protected const int SpriteHeight = 69;
+
+
+    protected Vector2 position = new(220f, 40f);
+    // new Vector2(-120f, 90f) pixels per second movement
+    protected Vector2 velocity = new (-120f, 90f);
+    protected Rectangle screen = new(0, 0, 800, 600 - SpriteHeight);
+    
+    
+
     protected bool facingLeft = false;
     protected SpriteEffects flip = SpriteEffects.None;
     protected Point frameSize;
@@ -35,7 +46,6 @@ public abstract class BaseEnemy
     protected List<Rectangle> platforms;
     protected Rectangle rect;
     protected float speed;
-    // protected int mFrame;
 
     protected BaseEnemy()
     {
@@ -54,7 +64,6 @@ public abstract class BaseEnemy
         CurrentFrameX = 7;
         CurrentFrameY = 5;
         SheetSize = 4;
-        // mFrame = 0;
     }
 
     protected BaseEnemy(float posX, float posY, float speed, Texture2D sprite, List<Rectangle> walls)
@@ -90,4 +99,9 @@ public abstract class BaseEnemy
                 frameSize.X, frameSize.Y), Color.White, 0,
             Vector2.Zero, 1.0f, flip, 0);
     }
+
+    public virtual void DrawBlueThing(SpriteBatch spriteBatch)
+    {
+    }
+
 }
