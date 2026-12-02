@@ -6,13 +6,8 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-[JsonDerivedType(typeof(BlueThingy), "BlueThingy")]
 public class BlueThingy : BaseEnemy
 {
-    public BlueThingy() : base(0, 0, 0, null, null)
-    {
-    }
-
     public BlueThingy(float xPos, float yPos, float speedX, float speedY, Texture2D sprite,
         List<Rectangle> walls, List<Rectangle> platforms)
         : base(xPos, yPos, speedX, speedY, sprite, walls)
@@ -26,84 +21,83 @@ public class BlueThingy : BaseEnemy
     }
 
     public Rectangle BlueThingyRect => new((int)PositionX + 20, (int)PositionY + 40, 20, 30);
-
+    private Rectangle Bounds => new((int)position.X, (int)position.Y, SpriteWidth, SpriteHeight);
+    
     public override void Update(GameTime gameTime)
     {
-        timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        PositionX += SpeedX;
-        PositionY += SpeedY;
+        var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        if (timeSinceLastFrame > millisecondsPerFrame)
+        ++CurrentFrameX;
+        if (CurrentFrameX == 9 && CurrentFrameY == 5)
         {
-            timeSinceLastFrame -= millisecondsPerFrame;
+            CurrentFrameX = 12;
+            CurrentFrameY = 3;
+        }
+        else if (CurrentFrameX >= SheetSize + 12)
+        {
+            CurrentFrameX = 12;
+        }
+        
+        
+        // ---- Horizontal ----
+        position.X += velocity.X * dt;
+        foreach (var wall in platforms.Where(wall => Bounds.Intersects(wall)))
+        {
+            // moving right, hit wall's left side
+            if (velocity.X > 0)
+                position.X = wall.Left - SpriteWidth;
+            // moving left, hit wall's right side
+            else
+                position.X = wall.Right;
 
-            ++CurrentFrameX;
-            if (CurrentFrameX == 9 && CurrentFrameY == 5)
-            {
-                CurrentFrameX = 12;
-                CurrentFrameY = 3;
-            }
-            else if (CurrentFrameX >= SheetSize + 12)
-            {
-                CurrentFrameX = 12;
-            }
+            velocity.X = -velocity.X;
+        }
+        
+        // ---- Vertical ----
+        position.Y += velocity.Y * dt;
+        foreach (var wall in platforms.Where(wall => Bounds.Intersects(wall)))
+        {
+            // moving down, hit top of obstacle
+            if (velocity.Y > 0)
+                position.Y = wall.Top - SpriteHeight;
+            // moving up, hit underside of obstacle
+            else
+                position.Y = wall.Bottom;
+
+            velocity.Y = -velocity.Y;
         }
 
-        if (PositionY is > 366 or < 0)
-            SpeedY *= -1;
-
-        if (PositionX is > 750 or < 0) SpeedX *= -1;
-
-        //if (mWalls.Count > 0)
-        //{
-        //    foreach (Rectangle wallRects in mWalls)
-        //    {
-        //        if (wallRects.X == 62 && PositionX <= 100)
-        //        {
-        //            SpeedX *= -1;
-        //            PositionX += 5;
-        //        }
-
-        //        if (wallRects.X == 744 && PositionX >= 700)
-        //        {
-        //            SpeedX *= -1;
-        //            PositionX -= 5;
-        //        }
-        //    }
-        //}
-
-        foreach (var platform in platforms.Where(platform => BlueThingyRect.Intersects(platform)))
+        // Screen top/bottom (and sides, just in case ...)
+        if (position.Y < screen.Top)
         {
-            //if (BlueThingyRect.Top >= platform.Bottom + 5 ||
-            //    BlueThingyRect.Top <= platform.Bottom + 5)
-            //{
-            //    PositionY += 5;
-            //    SpeedY *= -1;
-            //}
-            //if (BlueThingyRect.Right >= platform.Left + 3 ||
-            //    BlueThingyRect.Right <= platform.Left + 3)
-            //{
-            //    PositionX -= 5;
-            //    SpeedX *= -1;
-            //}
-            //if (BlueThingyRect.Left >= platform.Right + 3 ||
-            //    BlueThingyRect.Left <= platform.Right + 3)
-            //{
-            //    SpeedX *= -1;
-            //}
-            // # <- *
-            if (BlueThingyRect.Left == platform.Right - 3 ||
-                BlueThingyRect.Left == platform.Right - 2 ||
-                BlueThingyRect.Left == platform.Right - 1)
-            {
-                PositionX += 5;
-                SpeedX *= -1;
-                break;
-            }
+            position.Y = screen.Top;
+            velocity.Y = -velocity.Y;
+        }
+        else if (position.Y + SpriteHeight > screen.Bottom)
+        {
+            position.Y = screen.Bottom - SpriteHeight;
+            velocity.Y = -velocity.Y;
+        }
 
-            if (BlueThingyRect.Right == platform.Left - 3) SpeedX *= -1;
-            if (BlueThingyRect.Top == platform.Bottom + 3) SpeedY *= -1;
-            if (BlueThingyRect.Bottom == platform.Top - 3) SpeedY *= -1;
+        if (position.X < screen.Left)
+        {
+            position.X = screen.Left;
+            velocity.X = -velocity.X;
+        }
+        else if (position.X + SpriteWidth > screen.Right)
+        {
+            position.X = screen.Right - SpriteWidth;
+            velocity.X = -velocity.X;
         }
     }
+    
+    public override void DrawBlueThing(SpriteBatch spriteBatch)
+    {
+        spriteBatch.Draw(Sprite, position,
+            new Rectangle(CurrentFrameX * frameSize.X,
+                CurrentFrameY * frameSize.Y,
+                frameSize.X, frameSize.Y), Color.White, 0,
+            Vector2.Zero, 1.0f, flip, 0);
+    }
+    
 }
