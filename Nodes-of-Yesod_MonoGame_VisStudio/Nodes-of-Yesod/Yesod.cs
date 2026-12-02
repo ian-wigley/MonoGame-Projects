@@ -52,6 +52,7 @@ public class Yesod : Game
     private bool belowMoonSurface;
 
     private Texture2D collisionTile;
+    private Texture2D colly;
 
     private int currentFrame;
     private Earth earth;
@@ -85,7 +86,6 @@ public class Yesod : Game
 
     //private Rectangle test;
     private bool trip;
-
     
     private int row = 0;
     private int column = 0;
@@ -114,12 +114,15 @@ public class Yesod : Game
         gameSprites = Content.Load<Texture2D>("sprites");
         resourceManager = new ResourceManager(gameSprites, enemies, walls, platform);
 
-        //Debugging Image
+        // Debugging Image
         var colRect = Content.Load<Texture2D>("charlieTile");
+        collisionTile = Content.Load<Texture2D>("collisionTile");
+        colly = Content.Load<Texture2D>("CollisionRectangle");
+        
         
         panel = Content.Load<Texture2D>("panel");
         tiles = Content.Load<Texture2D>("tiles");
-        collisionTile = Content.Load<Texture2D>("collisionTile");
+
         frontScreen = Content.Load<Texture2D>("nodesStartScreen");
         font = Content.Load<SpriteFont>("font");
 
@@ -139,7 +142,26 @@ public class Yesod : Game
         // let clone = [...this.screen.rectangleList];
         // this.rects = clone;
         // this.charlie.Plats = this.rects;
-        if (belowMoonSurface) resourceManager.ConfigureEnemies(screenCounter);
+        if (belowMoonSurface)
+        {
+           
+            rects.Clear();
+            walls.Clear();
+            platform.Clear();
+            edibleWalls.Clear();
+            alchiems.Clear();
+            if (roof.Count > 0) roof.Clear();
+
+            resourceManager.Screens[screenCounter].Tiles
+                .ForEach(i => { platform.Add(i.TileDestination); });
+
+            var collisionRects = new List<Rectangle>();
+            resourceManager.Screens[screenCounter].RectangleList
+                .ForEach(collisionRects.Add);
+
+            resourceManager.ConfigureEnemies(screenCounter);            
+            
+        }
         // if (this.screen.name.includes("BelowMoon")) {
         //     this.walkingEnemies = this.screen.enemies;
         //     this.edibleWalls = this.screen.edibleWall;
@@ -164,7 +186,6 @@ public class Yesod : Game
         
         gameSpritesRect = new Rectangle(currentFrame * SpriteWidth, 0, SpriteWidth, SpriteHeight);
         heartBeatRect = new Rectangle(heartBeatFrame * SpriteWidth, 9 * SpriteHeight, SpriteWidth, SpriteHeight);
-        // test = new Rectangle(0, 0, 40, 30);
 
         heartBeatTimer += ElapsedSecs;
         if (heartBeatTimer > 0.6)
@@ -185,17 +206,6 @@ public class Yesod : Game
                         chaser.Update(gameTime, new Vector2(charlie.X, charlie.Y));
                     else
                         en.Update(gameTime);
-
-                rects.Clear();
-                walls.Clear();
-                platform.Clear();
-                edibleWalls.Clear();
-                alchiems.Clear();
-                //testList.Clear();
-                if (roof.Count > 0) roof.Clear();
-
-                resourceManager.Screens[screenCounter].Tiles
-                    .ForEach(i => { platform.Add(i.TileDestination); });
                 break;
             }
         }
@@ -235,93 +245,18 @@ public class Yesod : Game
         }
         charlie.X = 10;
         screenChange = true;
-
-        // if (charlie.X < 50)
-        // {
-        //     if (screenCounter > 0)
-        //     {
-        //         screenCounter -= 1;
-        //         charlie.X = edibleWalls.Count > 0 ? 740 : 680;
-        //     }
-        //     else
-        //     {
-        //         screenCounter = 15;
-        //         charlie.X = 740;
-        //     }
-        //
-        //     ClearAll();
-        //     if (belowMoonSurface) resourceManager.ConfigureEnemies(screenCounter);
-        // }
-        //
-        // if (charlie.X > 750)
-        // {
-        //     if (screenCounter < 15)
-        //         screenCounter += 1;
-        //     else
-        //         screenCounter = 0;
-        //
-        //     charlie.X = 55;
-        //     ClearAll();
-        //     resourceManager.ConfigureEnemies(screenCounter);
-        // }
     }
     
     private void UpdateVerticalScreens()
     {
         if (!charlie.Falling) return;
-        charlie.Y += 2; //charlie.GetVelocityY(2);
+        charlie.Y += 2;
         if (charlie.Y < 430 || charlie.Jumping) return;
         charlie.Y = 20;
         charlie.Walking = false;
         column += 16;
         //this.clearAll();
         screenChange = true;
-
-        // if (belowMoonSurface && charlie.Falling)
-        // {
-        //     if (charlie.Y < 12) resourceManager.ConfigureEnemies(screenCounter);
-        //     charlie.Y += 2;
-        //     if (charlie.Y >= 425)
-        //     {
-        //         charlie.Y = 20;
-        //         charlie.Walking = false;
-        //         screenCounter += 16;
-        //         ClearAll();
-        //         resourceManager.ConfigureEnemies(screenCounter);
-        //     }
-        //
-        //     // if (man.YPosition <= 15 && screenCounter > 15) //belowScreenCounter > 15)
-        //     // {
-        //     //     man.YPosition = 400;
-        //     //     //belowScreenCounter -= 16;
-        //     //     screenCounter -= 16;
-        //     //     man.Jump = false;
-        //     //     clearAll();
-        //     // }
-        // }
-
-        // if (belowMoonSurface && !charlie.Falling)
-        // {
-        //     // Allow us to jump out from under the moon surface....
-        //     if (charlie.Y <= 30 && screenCounter < 15)
-        //     {
-        //         charlie.Falling = false;
-        //         charlie.Walking = false;
-        //         belowMoonSurface = false;
-        //         charlie.Y = 250;
-        //         ClearAll();
-        //         screenCounter = 0;
-        //         resourceManager.ConfigureEnemies(screenCounter);
-        //     }
-        //
-        //     if (charlie.Y <= 15 && screenCounter > 15)
-        //     {
-        //         charlie.Y = 400;
-        //         screenCounter -= 16;
-        //         charlie.Jump = false;
-        //         ClearAll();
-        //     }
-        // }
     }
 
     protected override void Draw(GameTime gameTime)
@@ -380,120 +315,25 @@ public class Yesod : Game
                 }
                 case true:
                 {
-                    //         //rects.Clear();
-                    //         //walls.Clear();
-                    //         //platform.Clear();
-                    //         //edibleWalls.Clear();
-                    //         //alchiems.Clear();
-                    //         //testList.Clear();
-                    //         //if (roof.Count > 0)
-                    //         //{
-                    //         //    roof.Clear();
-                    //         //}
-                    //
-                    //         m_graphicsManager.screens[screenCounter /*belowScreenCounter*/].Tiles.ForEach(i =>
-                    //         {
-                    //             spriteBatch.Draw(
-                    //                 undergroundTiles, 
-                    //                 i.TileDestination, 
-                    //                 i.TileSource, 
-                    //                 Color.White);
-                    //         });
-                    //
-                    //
-                    //         // m_graphicsManager.LevelList[belowScreenCounter].TileList.ForEach(i => { platform.Add(i.TileRect); });
-                    //
-                    //         //int textureY = 0;
-                    //         //int textureX = 0;
-                    //
-                    //         //for (int ii = 0; ii < 10; ii++)
-                    //         //{
-                    //         //    for (int jj = 0; jj < 13; jj++)
-                    //         //    {
-                    //         //        // Iterate through the array & point to the start position of the texture to be grabbed by the wallRect
-                    //         //        int platforms = (m_graphicsManager.LevelTiles[(belowScreenCounter * 10) + ii, jj]);
-                    //
-                    //         //        if (platforms < 19)
-                    //         //        {
-                    //         //            textureY = 0;
-                    //         //            textureX = (0 * unGroTileWidth);
-                    //         //        }
-                    //
-                    //         //        // If the image is greater than 19 then point to the next line in the texture  
-                    //         //        if (platforms >= 19 && platforms < 38)
-                    //         //        {
-                    //         //            textureY = (unGroTileHeight * 1);
-                    //         //            textureX = (19 * unGroTileWidth);
-                    //         //        }
-                    //
-                    //         //        // If the image is greater than 38 then point to the next line in the texture
-                    //         //        if (platforms >= 38 && platforms < 57)
-                    //         //        {
-                    //         //            textureY = (unGroTileHeight * 2);
-                    //         //            textureX = (38 * unGroTileWidth);
-                    //         //        }
-                    //
-                    //         //        // If the image is greater than 57 then point to the next line in the texture
-                    //         //        if (platforms >= 57 && platforms < 76)
-                    //         //        {
-                    //         //            textureY = (unGroTileHeight * 3);
-                    //         //            textureX = (57 * unGroTileWidth);
-                    //         //        }
-                    //
-                    //         //        //Grab the rectangle texture from the underground graphics.png  
-                    //         //        Rectangle wallRect = new Rectangle((platforms * unGroTileWidth) - textureX, textureY, unGroTileWidth, unGroTileHeight);
-                    //
-                    //         //        spriteBatch.Draw(undergroundTiles, new Rectangle((jj * unGroTileWidth),
-                    //         //        ii * 48, 62, 48), wallRect, Color.White);
-                    //
-                    //         //        Rectangle collisionRects = new Rectangle((jj * unGroTileWidth), ii * 48, 62, 48);
-                    //
-                    //         //        // Store the tiles to collide with in a List of Rectangles
-                    //         //        // Check if floor tiles exist & only 1 screen high (i!) 
-                    //
-                    //         //        // Alchiems
-                    //         //        if (platforms == 19 || platforms == 20 || platforms == 21 || platforms == 22)
-                    //         //        {
-                    //         //            alchiems.Add(collisionRects);
-                    //         //        }
-                    //         //        // Mole edible wall textures
-                    //         //        if (platforms == 15 || platforms == 16 || platforms == 17 || platforms == 18)
-                    //         //        {
-                    //         //            edibleWalls.Add(collisionRects);
-                    //         //        }
-                    //         //        // Floor textures
-                    //         //        if (platforms == 5 || platforms == 6 || platforms == 7 || platforms == 8
-                    //         //            || platforms == 24 || platforms == 25 || platforms == 26
-                    //         //            || platforms == 43 || platforms == 44)
-                    //         //        {
-                    //         //            rects.Add(collisionRects);
-                    //         //        }
-                    //         //        // Platforms & Ledges
-                    //         //        if (platforms == 9 || platforms == 10 || platforms == 11 || platforms == 13
-                    //         //            || platforms == 14 || platforms == 28 || platforms == 29
-                    //         //            || platforms == 47 || platforms == 48)
-                    //         //        {
-                    //         //            platform.Add(collisionRects);
-                    //
-                    //         //            //Copy the x,y co-ord from the platform into the test
-                    //         //            test.Location = collisionRects.Location;
-                    //         //            testList.Add(test);
-                    //         //        }
-                    //         //        // Wall textures                               
-                    //         //        if (platforms == 0 || platforms == 1 || platforms == 2 || platforms == 3)
-                    //         //        {
-                    //         //            walls.Add(collisionRects);
-                    //         //        }
-                    //         //        // Roof textures
-                    //         //        if (platforms >= 57 && platforms < 76)
-                    //         //        {
-                    //         //            roof.Add(collisionRects);
-                    //         //        }
-                    //         //    }
-                    //         //}
-                    //
-                    foreach (var en in enemies) en.Draw(spriteBatch);
+                    foreach (var en in enemies)
+                    {
+                        if (en is BlueThingy)
+                            en.DrawBlueThing(spriteBatch);
+                        else
+                        {
+                            en.Draw(spriteBatch);
+                        }
+                    }
 
+#if DEBUG
+                    var debugPlats = resourceManager.Screens[screenCounter].RectangleList;
+                    foreach (var plat in debugPlats)
+                    {
+                        spriteBatch.Draw(colly, plat, Color.White);
+                    }
+#endif                    
+                    
+                    
                     break;
                 }
             }
@@ -660,6 +500,20 @@ public class Yesod : Game
                 ClearAll();
             }
 
+            if (keyboard.IsKeyDown(Keys.F2))
+            {
+                charlie.Falling = false;
+                charlie.Walking = false;
+                belowMoonSurface = true;
+                charlie.X = 280;
+                charlie.Y = 100;
+                screenCounter = 16;
+                row = 0;
+                column = 16;
+                ClearAll();
+            }
+            
+            
             if (keyboard.IsKeyDown(Keys.F2)) charlie.Falling = false;
 
             if (gamePad.Buttons.A == ButtonState.Pressed || (keyboard.IsKeyDown(Keys.LeftControl)
