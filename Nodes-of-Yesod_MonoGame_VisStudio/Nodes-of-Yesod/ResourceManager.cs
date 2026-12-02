@@ -53,6 +53,7 @@ public class ResourceManager(
 
     public void ConfigureEnemies(int screenCounter)
     {
+        enemies.Clear();
         var jsonEnemies = Screens[screenCounter].Enemies;
         foreach (var en in jsonEnemies)
         {
@@ -60,7 +61,15 @@ public class ResourceManager(
             en.Walls = walls;
             enemies.Add(en);
         }
-
+// plats = Tiles(in JSON)
+// ???   = RectangleList(in JSON) is used for collision detection
+#if DEBUG
+        var debugPlats = Screens[screenCounter].RectangleList;
+        // enemies.Add(new SpringBear(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 1.0f, 
+        //     gamesprites, walls, plats));
+        enemies.Add(new BlueThingy(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 1.0f, 
+            gamesprites, walls, debugPlats));
+#else
         for (var j = 0; j < 3; j++)
         {
             var floatingEnemies = Rand.Next(1, 6);
@@ -90,6 +99,7 @@ public class ResourceManager(
                     break;
             }
         }
+#endif
     }
 }
 
