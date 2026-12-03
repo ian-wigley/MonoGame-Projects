@@ -9,12 +9,12 @@ namespace Nodes_of_Yesod;
 [JsonDerivedType(typeof(WoodLouse), "WoodLouse")]
 public class WoodLouse : BaseEnemy
 {
-    public WoodLouse() : base(0, 0, 0, null, null)
+    public WoodLouse() : base(0, 0, 0, null)
     {
     }
 
-    public WoodLouse(float xPos, float yPos, float speedX, Texture2D sprite, List<Rectangle> walls)
-        : base(xPos, yPos, speedX, sprite, walls)
+    public WoodLouse(float xPos, float yPos, float speedX, Texture2D sprite)
+        : base(xPos, yPos, speedX, sprite)
     {
         CurrentFrameX = 0;
         CurrentFrameY = 5;
@@ -23,12 +23,12 @@ public class WoodLouse : BaseEnemy
         millisecondsPerFrame = 100;
     }
 
-    public Rectangle WoodLouseRect => new((int)PositionX, (int)PositionY, 64, 69);
-
+    public Rectangle WoodLouseRect => new((int)position.X, (int)position.Y, 64, 69);
+    
     public override void Update(GameTime gameTime)
     {
         timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        PositionX += speed;
+        position.X += SpeedX;
 
         if (timeSinceLastFrame > millisecondsPerFrame)
         {
@@ -38,16 +38,16 @@ public class WoodLouse : BaseEnemy
             if (CurrentFrameX >= CurrentFrameX + SheetSize) CurrentFrameX = 0;
         }
 
-        foreach (var _ in Walls.Where(wallRects => WoodLouseRect.Intersects(wallRects)))
+        foreach (var _ in platforms.Where(wallRects => WoodLouseRect.Intersects(wallRects)))
             if (speed > 0)
             {
-                PositionX -= 5;
+                position.X -= 5;
                 speed *= -1;
                 facingLeft = true;
             }
             else
             {
-                PositionX += 5;
+                position.X += 5;
                 speed *= -1;
                 facingLeft = false;
             }
