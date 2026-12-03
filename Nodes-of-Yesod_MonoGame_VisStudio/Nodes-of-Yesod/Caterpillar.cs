@@ -9,12 +9,12 @@ namespace Nodes_of_Yesod;
 [JsonDerivedType(typeof(Caterpillar), "Caterpillar")]
 public class Caterpillar : BaseEnemy
 {
-    public Caterpillar() : base(0, 0, 0, null, null)
+    public Caterpillar() : base(0, 0, 0, null)
     {
     }
 
     public Caterpillar(float xPos, float yPos, float speedX, Texture2D sprite, List<Rectangle> walls)
-        : base(xPos, yPos, speedX, sprite, walls)
+        : base(xPos, yPos, speedX, sprite)
     {
         CurrentFrameX = 0;
         CurrentFrameY = 7;
@@ -23,12 +23,12 @@ public class Caterpillar : BaseEnemy
         millisecondsPerFrame = 100;
     }
 
-    private Rectangle CaterpillarRect => new((int)PositionX, (int)PositionY, 64, 69);
+    public Rectangle CaterpillarRect => new((int)position.X, (int)position.Y, 64, 69);
 
     public override void Update(GameTime gameTime)
     {
         timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        PositionX += speed;
+        position.X += speed;
 
         if (timeSinceLastFrame > millisecondsPerFrame)
         {
@@ -37,16 +37,16 @@ public class Caterpillar : BaseEnemy
             if (CurrentFrameX >= SheetSize) CurrentFrameX = 0;
         }
 
-        foreach (var _ in Walls.Where(wallRects => CaterpillarRect.Intersects(wallRects)))
+        foreach (var _ in platforms.Where(wallRects => CaterpillarRect.Intersects(wallRects)))
             if (speed > 0)
             {
-                PositionX -= 5;
+                position.X -= 5;
                 speed *= -1;
                 facingLeft = true;
             }
             else
             {
-                PositionX += 5;
+                position.X += 5;
                 speed *= -1;
                 facingLeft = false;
             }
