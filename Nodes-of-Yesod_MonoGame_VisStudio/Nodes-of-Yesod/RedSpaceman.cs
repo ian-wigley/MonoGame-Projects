@@ -12,12 +12,12 @@ internal class RedSpaceman : BaseEnemy
     private readonly int mRedSpacemanY;
     private int mRedSpacemanFrame = 17;
 
-    public RedSpaceman() : base(0, 0, 0, null, null)
+    public RedSpaceman() : base(0, 0, 0, null)
     {
     }
 
-    public RedSpaceman(float xPos, float yPos, float speedX, float speedY, Texture2D sprite, List<Rectangle> walls)
-        : base(xPos, yPos, speedX, speedY, sprite, walls)
+    public RedSpaceman(float xPos, float yPos, float speedX, float speedY, Texture2D sprite)
+        : base(xPos, yPos, speedX, speedY, sprite)
     {
         mRedSpacemanX = 2;
         mRedSpacemanY = 9;
