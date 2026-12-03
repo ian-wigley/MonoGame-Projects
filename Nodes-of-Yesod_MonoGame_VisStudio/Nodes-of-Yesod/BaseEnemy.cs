@@ -1,12 +1,10 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
-
-// [JsonDerivedType(typeof(BlueThingy), "BlueThingy")]
-// [JsonDerivedType(typeof(SpringBear), "SpringBear")]
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "name")]
 [JsonDerivedType(typeof(Alf), "Alf")]
@@ -24,55 +22,42 @@ namespace Nodes_of_Yesod;
 [JsonDerivedType(typeof(WoodLouse), "WoodLouse")]
 public abstract class BaseEnemy
 {
-
-
     protected const int SpriteWidth = 64;
     protected const int SpriteHeight = 69;
 
-
+    
     protected Vector2 position = new(220f, 40f);
     // new Vector2(-120f, 90f) pixels per second movement
     protected Vector2 velocity = new (-120f, 90f);
     protected Rectangle screen = new(0, 0, 800, 600 - SpriteHeight);
     
-    
-
     protected bool facingLeft = false;
     protected SpriteEffects flip = SpriteEffects.None;
     protected Point frameSize;
 
     protected int millisecondsPerFrame;
     protected int timeSinceLastFrame;
-    protected List<Rectangle> platforms;
+    public List<Rectangle> platforms { get; set; } = [];
     protected Rectangle rect;
     protected float speed;
 
-    protected BaseEnemy()
+    protected BaseEnemy(float posX, float posY, float speedX, float speedY, Texture2D sprite)
     {
-    }
-
-    protected BaseEnemy(float posX, float posY, float speedX, float speedY, Texture2D sprite,
-        List<Rectangle> walls)
-    {
-        PositionX = posX;
-        PositionY = posY;
+        position = new Vector2(posX, posY);
         SpeedX = speedX;
         SpeedY = speedY;
         Sprite = sprite;
-        Walls = walls;
         frameSize = new Point(SpriteWidth, SpriteHeight);
         CurrentFrameX = 7;
         CurrentFrameY = 5;
         SheetSize = 4;
     }
 
-    protected BaseEnemy(float posX, float posY, float speed, Texture2D sprite, List<Rectangle> walls)
+    protected BaseEnemy(float posX, float posY, float speed, Texture2D sprite)
     {
-        PositionX = posX;
-        PositionY = posY;
+        position = new Vector2(posX, posY);
         SpeedX = speed;
         Sprite = sprite;
-        Walls = walls;
         frameSize = new Point(64, 69);
         CurrentFrameX = 4;
         CurrentFrameY = 4;
@@ -80,28 +65,76 @@ public abstract class BaseEnemy
     }
 
     public Texture2D Sprite { get; set; }
-    public List<Rectangle> Walls { get; set; }
     
-    protected float PositionX { get; set; }
-    protected float PositionY { get; set; }
     protected float SpeedX { get; set; }
     protected float SpeedY { get; set; }
     protected int CurrentFrameX { get; set; }
     protected int CurrentFrameY { get; set; }
     protected int SheetSize { get; init; }
     public abstract void Update(GameTime gameTime);
+    
+    private Rectangle Bounds => new((int)position.X, (int)position.Y, SpriteWidth, SpriteHeight);
 
+    protected void CollisionCheck(float dt)
+    {
+        // ---- Horizontal ----
+        position.X += velocity.X * dt;
+        foreach (var wall in platforms.Where(wall => Bounds.Intersects(wall)))
+        {
+            // moving right, hit wall's left side
+            if (velocity.X > 0)
+                position.X = wall.Left - SpriteWidth;
+            // moving left, hit wall's right side
+            else
+                position.X = wall.Right;
+
+            velocity.X = -velocity.X;
+        }
+        
+        // ---- Vertical ----
+        position.Y += velocity.Y * dt;
+        foreach (var wall in platforms.Where(wall => Bounds.Intersects(wall)))
+        {
+            // moving down, hit top of obstacle
+            if (velocity.Y > 0)
+                position.Y = wall.Top - SpriteHeight;
+            // moving up, hit underside of obstacle
+            else
+                position.Y = wall.Bottom;
+
+            velocity.Y = -velocity.Y;
+        }
+
+        // Screen top/bottom (and sides, just in case ...)
+        if (position.Y < screen.Top)
+        {
+            position.Y = screen.Top;
+            velocity.Y = -velocity.Y;
+        }
+        else if (position.Y + SpriteHeight > screen.Bottom)
+        {
+            position.Y = screen.Bottom - SpriteHeight;
+            velocity.Y = -velocity.Y;
+        }
+
+        if (position.X < screen.Left)
+        {
+            position.X = screen.Left;
+            velocity.X = -velocity.X;
+        }
+        else if (position.X + SpriteWidth > screen.Right)
+        {
+            position.X = screen.Right - SpriteWidth;
+            velocity.X = -velocity.X;
+        }
+    }    
+    
     public void Draw(SpriteBatch spriteBatch)
     {
-        spriteBatch.Draw(Sprite, new Vector2(PositionX, PositionY),
+        spriteBatch.Draw(Sprite, position,
             new Rectangle(CurrentFrameX * frameSize.X,
                 CurrentFrameY * frameSize.Y,
                 frameSize.X, frameSize.Y), Color.White, 0,
             Vector2.Zero, 1.0f, flip, 0);
     }
-
-    public virtual void DrawBlueThing(SpriteBatch spriteBatch)
-    {
-    }
-
 }
