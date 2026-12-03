@@ -1,6 +1,6 @@
-// Project: XnaTetris, File: ColorHelper.cs
-// Namespace: XnaTetris.Helpers, Class: ColorHelper
-// Path: C:\code\XnaTetris\Helpers, Author: Abi
+// Project: MonoTetris, File: ColorHelper.cs
+// Namespace: MonoTetris.Helpers, Class: ColorHelper
+// Path: C:\code\MonoTetris\Helpers, Author: Abi
 // Code lines: 182, Size of file: 5,41 KB
 // Creation date: 02.10.2006 01:33
 // Last modified: 27.10.2006 02:40
@@ -184,4 +184,4 @@ public class ColorHelper
 
     #endregion
 } // class ColorHelper
-// namespace XnaTetris.Helpers
+// namespace MonoTetris.Helpers
