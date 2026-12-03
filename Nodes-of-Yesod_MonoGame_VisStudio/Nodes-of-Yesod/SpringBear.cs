@@ -1,22 +1,13 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
-[JsonDerivedType(typeof(SpringBear), "SpringBear")]
 public class SpringBear : BaseEnemy
 {
-    public SpringBear() : base(0, 0, 0, null, null)
-    {
-    }
-
-
-    public SpringBear(float posX, float posY, float speedX, float speedY, Texture2D sprite,
-        List<Rectangle> walls, List<Rectangle> platforms)
-        : base(posX, posY, speedX, speedY, sprite, walls)
+    public SpringBear(float xPos, float yPos, float speedX, float speedY, Texture2D sprite, List<Rectangle> platforms)
+        : base(xPos, yPos, speedX, speedY, sprite)
     {
         this.platforms = platforms;
         frameSize = new Point(64, 69);
@@ -26,24 +17,13 @@ public class SpringBear : BaseEnemy
         timeSinceLastFrame = 0;
         millisecondsPerFrame = 100;
     }
-
-    public Rectangle EnemyRect => new((int)PositionX, (int)PositionY, 64, 69);
-
+   
     public override void Update(GameTime gameTime)
     {
         timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        PositionX += SpeedX;
-        PositionY += SpeedY;
-
-        if (PositionY is > 366 or < 0)
-            SpeedY *= -1;
-
-        if (PositionX is > 750 or < 0) SpeedX *= -1;
-
         if (timeSinceLastFrame > millisecondsPerFrame)
         {
             timeSinceLastFrame -= millisecondsPerFrame;
-
             ++CurrentFrameX;
             if (CurrentFrameX == 9 && CurrentFrameY == 5)
             {
@@ -56,34 +36,6 @@ public class SpringBear : BaseEnemy
             }
         }
 
-        // Wall Collision check
-        if (Walls.Count > 0)
-            foreach (var wallRects in Walls)
-            {
-                if (wallRects.X == 62 && PositionX <= 100)
-                {
-                    SpeedX *= 1;
-                    PositionX += 5;
-                }
-
-                if (wallRects.X == 744 && PositionX >= 700)
-                {
-                    SpeedX *= -1;
-                    PositionX -= 5;
-                }
-            }
-
-        // Platform Collision check
-        foreach (var platform in platforms.Where(platform => EnemyRect.Intersects(platform)))
-            if (SpeedX > 0)
-            {
-                PositionX -= 5;
-                SpeedX *= -1;
-            }
-            else
-            {
-                PositionX += 5;
-                SpeedX *= 1;
-            }
+        CollisionCheck((float)gameTime.ElapsedGameTime.TotalSeconds);
     }
 }
