@@ -10,9 +10,9 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Nodes_of_Yesod;
 
 public class ResourceManager(
-    Texture2D gamesprites,
+    Texture2D gameSprites,
     List<BaseEnemy> enemies,
-    List<Rectangle> walls,
+    // List<Rectangle> walls,
     List<Rectangle> plats)
 {
     private static readonly Random Rand = new();
@@ -57,18 +57,19 @@ public class ResourceManager(
         var jsonEnemies = Screens[screenCounter].Enemies;
         foreach (var en in jsonEnemies)
         {
-            en.Sprite = gamesprites;
-            en.Walls = walls;
+            en.Sprite = gameSprites;
+            // en.Walls = walls;
+            en.platforms = Screens[screenCounter].RectangleList;
             enemies.Add(en);
         }
 // plats = Tiles(in JSON)
 // ???   = RectangleList(in JSON) is used for collision detection
 #if DEBUG
         var debugPlats = Screens[screenCounter].RectangleList;
-        // enemies.Add(new SpringBear(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 1.0f, 
-        //     gamesprites, walls, plats));
+        enemies.Add(new SpringBear(Rand.Next(100, 180), Rand.Next(100, 400), 1.0f, 1.0f, 
+            gameSprites, debugPlats));
         enemies.Add(new BlueThingy(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 1.0f, 
-            gamesprites, walls, debugPlats));
+            gameSprites, debugPlats));
 #else
         for (var j = 0; j < 3; j++)
         {
