@@ -9,12 +9,12 @@ namespace Nodes_of_Yesod;
 [JsonDerivedType(typeof(Fish), "Fish")]
 public class Fish : BaseEnemy
 {
-    public Fish() : base(0, 0, 0, null, null)
+    public Fish() : base(0, 0, 0, null)
     {
     }
 
     public Fish(float xPos, float yPos, float speedX, float speedY, Texture2D sprite, List<Rectangle> walls)
-        : base(xPos, yPos, speedX, speedY, sprite, walls)
+        : base(xPos, yPos, speedX, speedY, sprite)
     {
         CurrentFrameX = 7;
         CurrentFrameY = 5;
@@ -23,13 +23,13 @@ public class Fish : BaseEnemy
         millisecondsPerFrame = 100;
     }
 
-    public Rectangle FishRect => new((int)PositionX, (int)PositionY, 64, 69);
-
+    public Rectangle FishRect => new((int)position.X, (int)position.Y, 64, 69);
+    
     public override void Update(GameTime gameTime)
     {
         timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        PositionX += SpeedX;
-        PositionY += SpeedY;
+        position.X += SpeedX;
+        position.Y += SpeedY;
 
         if (timeSinceLastFrame > millisecondsPerFrame)
         {
@@ -46,19 +46,19 @@ public class Fish : BaseEnemy
             }
         }
 
-        if (PositionY is > 400 or < 0)
+        if (position.Y is > 400 or < 0)
             SpeedY *= -1;
 
-        foreach (var _ in Walls.Where(wallRects => FishRect.Intersects(wallRects)))
+        foreach (var _ in platforms.Where(wallRects => FishRect.Intersects(wallRects)))
             if (SpeedX > 0)
             {
-                PositionX -= 5;
+                position.X -= 5;
                 SpeedX *= -1;
                 facingLeft = true;
             }
             else
             {
-                PositionX += 5;
+                position.X += 5;
                 SpeedX *= -1;
                 facingLeft = false;
             }
