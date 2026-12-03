@@ -11,12 +11,12 @@ public class Alf : BaseEnemy
 {
     private bool turning;
 
-    public Alf() : base(0, 0, 0, null, null)
+    public Alf() : base(0, 0, 0, null)
     {
     }
 
-    public Alf(float xPos, float yPos, float speedX, Texture2D sprite, List<Rectangle> walls)
-        : base(xPos, yPos, speedX, sprite, walls)
+    public Alf(float xPos, float yPos, float speedX, Texture2D sprite)
+        : base(xPos, yPos, speedX, sprite)
     {
         CurrentFrameX = 0;
         CurrentFrameY = 3;
@@ -25,12 +25,12 @@ public class Alf : BaseEnemy
         millisecondsPerFrame = 100;
     }
 
-    public Rectangle AlfRect => new((int)PositionX, (int)PositionY, 64, 69);
+  public Rectangle AlfRect => new((int)position.X, (int)position.Y, 64, 69);
 
     public override void Update(GameTime gameTime)
     {
         timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        PositionX += speed;
+        position.X += speed;
 
         if (timeSinceLastFrame > millisecondsPerFrame)
         {
@@ -41,12 +41,12 @@ public class Alf : BaseEnemy
                 CurrentFrameX = 0;
         }
 
-        foreach (var wallRects in Walls.Where(wallRects => AlfRect.Intersects(wallRects)))
+        foreach (var _ in platforms.Where(wallRects => AlfRect.Intersects(wallRects)))
             if (speed > 0)
             {
                 Turning();
                 turning = false;
-                PositionX -= 5;
+                position.X -= 5;
                 speed = -1;
                 facingLeft = true;
             }
@@ -54,7 +54,7 @@ public class Alf : BaseEnemy
             {
                 Turning();
                 turning = false;
-                PositionX += 5;
+                position.X += 5;
                 speed = 1;
                 facingLeft = false;
             }
