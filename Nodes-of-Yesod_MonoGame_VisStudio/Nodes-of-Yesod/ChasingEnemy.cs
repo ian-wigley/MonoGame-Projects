@@ -8,12 +8,12 @@ namespace Nodes_of_Yesod;
 [JsonDerivedType(typeof(ChasingEnemy), "ChasingEnemy")]
 public class ChasingEnemy : BaseEnemy
 {
-    public ChasingEnemy() : base(0, 0, 0, null, null)
+    public ChasingEnemy() : base(0, 0, 0, null)
     {
     }
 
     public ChasingEnemy(float xPos, float yPos, float speedX, float speedY, Texture2D sprite, List<Rectangle> walls)
-        : base(xPos, yPos, speedX, speedY, sprite, walls)
+            : base(xPos, yPos, speedX, speedY, sprite)
     {
         CurrentFrameX = 4;
         CurrentFrameY = 5;
@@ -30,13 +30,13 @@ public class ChasingEnemy : BaseEnemy
     {
         timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
 
-        if (charliePos.X < PositionX)
-            PositionX -= SpeedX;
-        else if (charliePos.X > PositionX) PositionX += SpeedX;
+        if (charliePos.X < position.X)
+            position.X -= SpeedX;
+        else if (charliePos.X > position.X) position.X += SpeedX;
 
-        if (charliePos.Y < PositionY)
-            PositionY -= SpeedY;
-        else if (charliePos.Y > PositionY) PositionY += SpeedY;
+        if (charliePos.Y < position.Y)
+            position.Y -= SpeedY;
+        else if (charliePos.Y > position.Y) position.Y += SpeedY;
 
         if (timeSinceLastFrame <= millisecondsPerFrame) return;
         timeSinceLastFrame -= millisecondsPerFrame;
