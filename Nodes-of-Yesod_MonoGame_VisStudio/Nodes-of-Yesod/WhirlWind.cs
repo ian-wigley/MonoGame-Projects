@@ -12,12 +12,12 @@ internal class WhirlWind : BaseEnemy
     private readonly int mWhirlWindY;
     private int mWhirlWindFrame = 17;
 
-    public WhirlWind() : base(0, 0, 0, null, null)
+    public WhirlWind() : base(0, 0, 0, null)
     {
     }
 
-    public WhirlWind(float xPos, float yPos, float speedX, float speedY, Texture2D sprite, List<Rectangle> walls)
-        : base(xPos, yPos, speedX, speedY, sprite, walls)
+    public WhirlWind(float xPos, float yPos, float speedX, float speedY, Texture2D sprite)
+        : base(xPos, yPos, speedX, speedY, sprite)
     {
         mWhirlWindX = 2;
         mWhirlWindY = 9;
