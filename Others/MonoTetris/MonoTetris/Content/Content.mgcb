@@ -1,0 +1,40 @@
+
+#----------------------------- Global Properties ----------------------------#
+
+/outputDir:bin/$(Platform)
+/intermediateDir:obj/$(Platform)
+/platform:DesktopGL
+/config:
+/profile:Reach
+/compress:False
+
+#-------------------------------- References --------------------------------#
+
+
+#---------------------------------- Content ---------------------------------#
+
+#begin ../Content/Block.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../Content/Block.png;Block
+
+#begin ../Content/GameFont.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../Content/GameFont.png;GameFont
+
+#begin ../Content/BackgroundBigBox.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../Content/BackgroundBigBox.png;BackgroundBigBox
+
+#begin ../Content/BackgroundSmallBox.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../Content/BackgroundSmallBox.png;BackgroundSmallBox
+
+#begin ../Content/SpaceBackground.dds
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../Content/SpaceBackground.dds;SpaceBackground
+
