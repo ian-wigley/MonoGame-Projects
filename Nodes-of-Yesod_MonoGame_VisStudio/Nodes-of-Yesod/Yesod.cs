@@ -41,8 +41,6 @@ public class Yesod : Game
     // Roof rocks
     private readonly List<Rectangle> roof = [];
 
-    //private readonly List<Rectangle> testList = [];
-
     // Standard Walls
     private readonly List<Rectangle> walls = [];
 
@@ -112,7 +110,7 @@ public class Yesod : Game
     {
         spriteBatch = new SpriteBatch(GraphicsDevice);
         gameSprites = Content.Load<Texture2D>("sprites");
-        resourceManager = new ResourceManager(gameSprites, enemies, walls, platform);
+        resourceManager = new ResourceManager(gameSprites, enemies, platform);
 
         // Debugging Image
         var colRect = Content.Load<Texture2D>("charlieTile");
@@ -144,7 +142,6 @@ public class Yesod : Game
         // this.charlie.Plats = this.rects;
         if (belowMoonSurface)
         {
-           
             rects.Clear();
             walls.Clear();
             platform.Clear();
@@ -317,9 +314,6 @@ public class Yesod : Game
                 {
                     foreach (var en in enemies)
                     {
-                        if (en is BlueThingy)
-                            en.DrawBlueThing(spriteBatch);
-                        else
                         {
                             en.Draw(spriteBatch);
                         }
