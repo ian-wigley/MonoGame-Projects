@@ -9,26 +9,26 @@ namespace Nodes_of_Yesod;
 [JsonDerivedType(typeof(Fire), "Fire")]
 public class Fire : BaseEnemy
 {
-    public Fire() : base(0, 0, 0, null, null)
+    public Fire() : base(0, 0, 0, null)
     {
     }
 
-    public Fire(float xPos, float yPos, float speedX, Texture2D sprite, List<Rectangle> walls)
-        : base(xPos, yPos, speedX, sprite, walls)
+    public Fire(float xPos, float yPos, float speedX, Texture2D sprite)
+        : base(xPos, yPos, speedX, sprite)
     {
         CurrentFrameX = 10;
         CurrentFrameY = 5;
         SheetSize = 4;
         timeSinceLastFrame = 0;
         millisecondsPerFrame = 100;
-        rect = new Rectangle((int)PositionX, (int)PositionY, 64, 69);
+        rect = new Rectangle((int)position.X, (int)position.Y, 64, 69);
     }
 
     public override void Update(GameTime gameTime)
     {
         timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        PositionX += speed;
-
+        position.X += speed;
+        
         if (timeSinceLastFrame > millisecondsPerFrame)
         {
             timeSinceLastFrame -= millisecondsPerFrame;
@@ -37,15 +37,15 @@ public class Fire : BaseEnemy
             if (CurrentFrameX >= 10 + SheetSize) CurrentFrameX = 10;
         }
 
-        foreach (var _ in Walls.Where(wallRects => rect.Intersects(wallRects)))
+        foreach (var _ in platforms.Where(wallRects => rect.Intersects(wallRects)))
             if (speed > 0)
             {
-                PositionX -= 5;
+                position.X -= 5;
                 speed *= -1;
             }
             else
             {
-                PositionX += 5;
+                position.X += 5;
                 speed *= -1;
             }
     }
