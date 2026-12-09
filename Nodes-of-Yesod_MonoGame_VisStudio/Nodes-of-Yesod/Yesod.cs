@@ -13,6 +13,12 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Nodes_of_Yesod;
 
+public enum Direction {
+    FaceLeft,
+    FaceRight,
+}
+
+
 public class Yesod : Game
 {
     private const double ElapsedSecs = 0.1f;
@@ -21,7 +27,9 @@ public class Yesod : Game
     private const float Hole0X = 300.0f;
     private const float Hole1X = 500.0f;
     private const float HolesY = 400.0f;
-
+    private const double MillisecondsPerFrame = 100;
+    private double timeSinceLastFrame;
+    
     // Alcheims
     private readonly List<Rectangle> alchiems = [];
 
@@ -65,7 +73,6 @@ public class Yesod : Game
     private ResourceManager resourceManager;
     private int heartBeatFrame = 8;
     private Rectangle heartBeatRect;
-    private double heartBeatTimer;
     private bool jumpRight;
     private Charlie charlie;
     private int minutes;
@@ -83,7 +90,9 @@ public class Yesod : Game
     private Texture2D tiles;
 
     //private Rectangle test;
+    
     private bool trip;
+    private Direction direction = Direction.FaceRight;
     
     private int row = 0;
     private int column = 0;
@@ -184,10 +193,10 @@ public class Yesod : Game
         gameSpritesRect = new Rectangle(currentFrame * SpriteWidth, 0, SpriteWidth, SpriteHeight);
         heartBeatRect = new Rectangle(heartBeatFrame * SpriteWidth, 9 * SpriteHeight, SpriteWidth, SpriteHeight);
 
-        heartBeatTimer += ElapsedSecs;
-        if (heartBeatTimer > 0.6)
+        timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
+        while (timeSinceLastFrame >= MillisecondsPerFrame)
         {
-            heartBeatTimer = 0;
+            timeSinceLastFrame -= MillisecondsPerFrame;
             heartBeatFrame = heartBeatFrame % 6 + 1;
         }
 
@@ -207,10 +216,11 @@ public class Yesod : Game
             }
         }
 
-        if (moleManAlive) mole.Update(gameTime, screenCounter, screenCounter);
+        if (moleManAlive) mole.Update(gameTime, screenCounter);
 
-        charlie.Update(tempY, jumpRight, ref belowMoonSurface, ref trip, ref screenCounter, ref screenCounter, 
-            ref alchiem, ref column, ref screenChange);
+        charlie.Update(gameTime,tempY, jumpRight, ref belowMoonSurface, ref trip,
+//        charlie.Update(gameTime,tempY, jumpRight, ref belowMoonSurface, direction, //  ref trip, 
+            ref screenCounter, ref alchiem, ref column, ref screenChange);
 
         rocket.Update(gameTime);
 
@@ -288,6 +298,7 @@ public class Yesod : Game
             {
                 case false:
                 {
+                    earth.Draw(spriteBatch);
                     if (rocket.RocketScreen == screenCounter) rocket.Draw(spriteBatch);
                     if (resourceManager.HoleArray0[screenCounter, 0] == 0)
                     {
@@ -334,7 +345,7 @@ public class Yesod : Game
 
             if (moleManAlive) mole.Draw(spriteBatch);
             charlie.Draw(spriteBatch, gameSpritesRect);
-            spriteBatch.DrawString(font, "Screen counter : " + screenCounter, new Vector2(0.0f, 30.0f), Color.White);
+            spriteBatch.DrawString(font, "Screen counter : " + screenCounter, new Vector2(0.0f, 15.0f), Color.White);
 
             spriteBatch.Draw(panel, new Vector2(30, 550), Color.White);
             spriteBatch.Draw(gameSprites, new Vector2(390.0f, 535.0f), heartBeatRect, Color.White);
@@ -467,18 +478,20 @@ public class Yesod : Game
                                                && oldState.IsKeyUp(Keys.LeftControl) && !charlie.Falling)
             {
                 charlie.Walking = false;
-                charlie.SummerSaultJump = true;
+                charlie.SomerSaultJump = true;
                 jumpRight = true;
                 trip = true;
+                direction = Direction.FaceRight;
             }
 
             if (keyboard.IsKeyDown(Keys.Left) && keyboard.IsKeyDown(Keys.LeftControl)
                                               && oldState.IsKeyUp(Keys.LeftControl) && !charlie.Falling)
             {
                 charlie.Walking = false;
-                charlie.SummerSaultJump = true;
+                charlie.SomerSaultJump = true;
                 jumpRight = false;
                 trip = true;
+                direction = Direction.FaceLeft;
             }
 
             if (keyboard.IsKeyDown(Keys.F1))
@@ -511,7 +524,7 @@ public class Yesod : Game
             if (keyboard.IsKeyDown(Keys.F2)) charlie.Falling = false;
 
             if (gamePad.Buttons.A == ButtonState.Pressed || (keyboard.IsKeyDown(Keys.LeftControl)
-                                                             && belowMoonSurface && !charlie.Falling && !charlie.SummerSaultJump))
+                                                             && belowMoonSurface && !charlie.Falling && !charlie.SomerSaultJump))
             {
                 tempY = charlie.Y;
                 charlie.Jumping = true;
