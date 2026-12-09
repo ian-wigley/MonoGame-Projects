@@ -41,6 +41,14 @@ public class ResourceManager(
                     new EdibleWallConverter()
                 }
             };
+            
+            // var json = """[{ "name": "Plant", "x": 300, "y": 100, "speed": 1 }]""";
+            // var enemiess = JsonSerializer.Deserialize<List<BaseEnemy>>(json, options);
+            // Console.WriteLine(enemiess![0].GetType().Name); // Plant
+            // var p = new Plant { };
+            // Console.WriteLine(JsonSerializer.Serialize<BaseEnemy>(p, options));
+            
+            
             var levels = await File.ReadAllTextAsync(path);
             var jsonLevels = JsonSerializer.Deserialize<List<Screen>>(levels, options);
             if (jsonLevels != null) Screens.AddRange(jsonLevels);
