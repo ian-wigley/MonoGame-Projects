@@ -10,21 +10,21 @@ internal class Earth(Texture2D sprite)
     private const int EarthY = 20;
     private const int SpriteHeight = 69;
     private const int SpriteWidth = 64;
-    private double animTimer;
+    private const int SheetSize = 15;
+    private const double MillisecondsPerFrame = 100;
+    private double timeSinceLastFrame;
     private int earthFrame;
-
+    
     private Rectangle EarthRect => new(earthFrame * SpriteWidth, 10 * SpriteHeight, SpriteWidth, SpriteHeight);
 
     public void Update(GameTime gameTime)
     {
-        animTimer += ElapsedSecs;
-        if (animTimer > 1.2)
+        timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
+        while (timeSinceLastFrame >= MillisecondsPerFrame)
         {
-            animTimer = 0;
-            earthFrame++;
+            timeSinceLastFrame -= MillisecondsPerFrame;
+            earthFrame = earthFrame % SheetSize + 1;
         }
-
-        if (earthFrame >= 15) earthFrame = 0;
     }
 
     public void Draw(SpriteBatch spriteBatch)
