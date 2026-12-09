@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -14,30 +13,23 @@ internal class RedSpaceman : BaseEnemy
 
     public RedSpaceman() : base(0, 0, 0, null)
     {
-    }
-
-    public RedSpaceman(float xPos, float yPos, float speedX, float speedY, Texture2D sprite)
-        : base(xPos, yPos, speedX, speedY, sprite)
-    {
         mRedSpacemanX = 2;
         mRedSpacemanY = 9;
         SheetSize = 3;
-        timeSinceLastFrame = 0;
     }
 
-    public Rectangle RedSpacemanRect =>
+    private Rectangle RedSpacemanRect =>
         new(mRedSpacemanFrame * SpriteWidth, 9 * SpriteHeight, SpriteWidth, SpriteHeight);
 
     public override void Update(GameTime gameTime)
     {
-        timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        if (timeSinceLastFrame > 0.6)
+        timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
+        while (timeSinceLastFrame >= millisecondsPerFrame)
         {
-            timeSinceLastFrame = 0;
+            timeSinceLastFrame -= millisecondsPerFrame;
             mRedSpacemanFrame++;
+            if (mRedSpacemanFrame >= 6) mRedSpacemanFrame = 0;
         }
-
-        if (mRedSpacemanFrame >= 6) mRedSpacemanFrame = 0;
     }
 
     public new void Draw(SpriteBatch spriteBatch)
