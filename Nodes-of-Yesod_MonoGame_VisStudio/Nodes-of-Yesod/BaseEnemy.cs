@@ -26,21 +26,29 @@ public abstract class BaseEnemy
     protected const int SpriteHeight = 69;
 
     
-    protected Vector2 position = new(220f, 40f);
+    // protected Vector2 position = new(220f, 40f);
     // new Vector2(-120f, 90f) pixels per second movement
-    protected Vector2 velocity = new (-120f, 90f);
-    protected Rectangle screen = new(0, 0, 800, 600 - SpriteHeight);
-    
+    private Vector2 velocity = new (-120f, 90f);
+    private Rectangle screen = new(0, 0, 800, 600 - SpriteHeight);
+    private SpriteEffects flip = SpriteEffects.None;
     protected bool facingLeft = false;
-    protected SpriteEffects flip = SpriteEffects.None;
+    
     protected Point frameSize;
-
-    protected int millisecondsPerFrame;
-    protected int timeSinceLastFrame;
+    protected const double millisecondsPerFrame = 100;
+    protected double timeSinceLastFrame;
     public List<Rectangle> platforms { get; set; } = [];
-    protected Rectangle rect;
-    protected float speed;
-
+ 
+    protected BaseEnemy(float posX, float posY, float speed, Texture2D sprite)
+    {
+        position = new Vector2(posX, posY);
+        SpeedX = speed;
+        Sprite = sprite;
+        frameSize = new Point(SpriteWidth, SpriteHeight);
+        CurrentFrameX = 4;
+        CurrentFrameY = 4;
+        SheetSize = 4;
+    }
+    
     protected BaseEnemy(float posX, float posY, float speedX, float speedY, Texture2D sprite)
     {
         position = new Vector2(posX, posY);
@@ -53,28 +61,34 @@ public abstract class BaseEnemy
         SheetSize = 4;
     }
 
-    protected BaseEnemy(float posX, float posY, float speed, Texture2D sprite)
+    public Texture2D Sprite { get; set; }
+
+ protected Vector2 position;
+
+    public float X
     {
-        position = new Vector2(posX, posY);
-        SpeedX = speed;
-        Sprite = sprite;
-        frameSize = new Point(64, 69);
-        CurrentFrameX = 4;
-        CurrentFrameY = 4;
-        SheetSize = 4;
+        get => position.X;
+        set => position.X = value;
     }
 
-    public Texture2D Sprite { get; set; }
+    public float Y
+    {
+        get => position.Y;
+        set => position.Y = value;
+    }
+    
+    public float Speed { get; set; }
     
     protected float SpeedX { get; set; }
     protected float SpeedY { get; set; }
     protected int CurrentFrameX { get; set; }
     protected int CurrentFrameY { get; set; }
     protected int SheetSize { get; init; }
-    public abstract void Update(GameTime gameTime);
     
+    public abstract void Update(GameTime gameTime);
     private Rectangle Bounds => new((int)position.X, (int)position.Y, SpriteWidth, SpriteHeight);
-
+    protected Rectangle EnemyRect => new((int)position.X, (int)position.Y, 64, 69);
+    
     protected void CollisionCheck(float dt)
     {
         // ---- Horizontal ----
@@ -128,6 +142,33 @@ public abstract class BaseEnemy
             velocity.X = -velocity.X;
         }
     }    
+    
+    protected void WalkingEnemyUpdate(float dt)
+    {
+        position += new Vector2(Speed * dt, 0);
+        
+        if (position.X is < 0 or > 750)
+        {
+            Speed *= -1;
+            facingLeft = !facingLeft;
+        }
+        //
+        // // foreach (var _ in platforms.Where(wallRects => !EnemyRect.Intersects(wallRects)))
+        // //     if (SpeedX > 0)
+        // //     {
+        // //         position.X -= 5;
+        // //         SpeedX *= -1;
+        // //         facingLeft = true;
+        // //     }
+        // //     else
+        // //     {
+        // //         position.X += 5;
+        // //         SpeedX *= -1;
+        // //         facingLeft = false;
+        // //     }
+
+        flip = facingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+    }
     
     public void Draw(SpriteBatch spriteBatch)
     {
