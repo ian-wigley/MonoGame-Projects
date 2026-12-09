@@ -10,30 +10,21 @@ public class Plant : BaseEnemy
 {
     public Plant() : base(0, 0, 0,null)
     {
+        CurrentFrameX = 12;
+        CurrentFrameY = 6;
     }
 
-    public Plant(float xPos, float yPos, float speedX, Texture2D sprite)
-            : base(xPos, yPos, speedX, 1.0f, sprite)
-    {
-        Sprite = sprite;
-        CurrentFrameX = 2;
-        CurrentFrameY = 9;
-        SheetSize = 3;
-        timeSinceLastFrame = 0;
-    }
-
-    public Rectangle PlantRect => new(CurrentFrameX * SpriteWidth, 9 * SpriteHeight, SpriteWidth, SpriteHeight);
+    private Rectangle PlantRect => new(CurrentFrameX * SpriteWidth, 9 * SpriteHeight, SpriteWidth, SpriteHeight);
 
     public override void Update(GameTime gameTime)
     {
-        timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        if (timeSinceLastFrame > 0.6)
+        timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
+        while (timeSinceLastFrame >= millisecondsPerFrame)
         {
-            timeSinceLastFrame = 0;
+            timeSinceLastFrame -= millisecondsPerFrame;
             CurrentFrameX++;
+            if (CurrentFrameX >= 18) CurrentFrameX = 12;
         }
-
-        if (CurrentFrameX >= 6) CurrentFrameX = 0;
     }
 
     public new void Draw(SpriteBatch spriteBatch)
