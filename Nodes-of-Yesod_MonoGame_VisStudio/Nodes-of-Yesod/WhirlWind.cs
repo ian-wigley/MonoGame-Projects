@@ -14,30 +14,23 @@ internal class WhirlWind : BaseEnemy
 
     public WhirlWind() : base(0, 0, 0, null)
     {
-    }
-
-    public WhirlWind(float xPos, float yPos, float speedX, float speedY, Texture2D sprite)
-        : base(xPos, yPos, speedX, speedY, sprite)
-    {
         mWhirlWindX = 2;
         mWhirlWindY = 9;
         SheetSize = 3;
-        timeSinceLastFrame = 0;
     }
 
-    public Rectangle WhirlWindRect =>
+    private Rectangle WhirlWindRect =>
         new(mWhirlWindFrame * SpriteWidth, 9 * SpriteHeight, SpriteWidth, SpriteHeight);
 
     public override void Update(GameTime gameTime)
     {
-        timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        if (timeSinceLastFrame > 0.6)
+        timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
+        while (timeSinceLastFrame >= millisecondsPerFrame)
         {
-            timeSinceLastFrame = 0;
+            timeSinceLastFrame -= millisecondsPerFrame;
             mWhirlWindFrame++;
+            if (mWhirlWindFrame >= 6) mWhirlWindFrame = 0;
         }
-
-        if (mWhirlWindFrame >= 6) mWhirlWindFrame = 0;
     }
 
     public new void Draw(SpriteBatch spriteBatch)
