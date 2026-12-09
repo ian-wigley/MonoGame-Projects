@@ -3143,7 +3143,7 @@
         "name": "GreenMeanie",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
 	],  
     "edibleWall": [],
@@ -6356,7 +6356,7 @@
         "name": "Plant",
         "x": 300,
         "y": 100,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -7293,7 +7293,7 @@
         "name": "GreenMeanie",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -7632,7 +7632,7 @@
         "name": "Caterpillar",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -9337,7 +9337,7 @@
         "name": "Fish",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -9682,7 +9682,7 @@
         "name": "Fish",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -10596,7 +10596,7 @@
         "name": "GreenMeanie",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -13748,7 +13748,7 @@
         "name": "CockRoach",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -15184,7 +15184,7 @@
         "name": "Fish",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -15839,7 +15839,7 @@
         "name": "Plant",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -16638,7 +16638,7 @@
         "name": "Plant",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -18555,7 +18555,7 @@
         "name": "CockRoach",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -19403,7 +19403,7 @@
         "name": "GreenMeanie",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -19847,7 +19847,7 @@
         "name": "Bird",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -20785,7 +20785,7 @@
         "name": "Alf",
         "x": 300,
         "y": 402,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -25464,19 +25464,19 @@
         "name": "GreenMeanie",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       },
       {
         "name": "Plant",
         "x": 190,
         "y": 80,
-        "speed": 1
+        "speed": 100
       },
       {
         "name": "Plant",
         "x": 400,
         "y": 50,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -26047,7 +26047,7 @@
         "name": "Caterpillar",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -27802,7 +27802,7 @@
         "name": "GreenMeanie",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -28628,7 +28628,7 @@
         "name": "Plant",
         "x": 300,
         "y": 100,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -29470,7 +29470,7 @@
         "name": "Plant",
         "x": 300,
         "y": 100,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -29936,7 +29936,7 @@
         "name": "Plant",
         "x": 300,
         "y": 100,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -36191,7 +36191,7 @@
         "name": "CockRoach",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -36826,7 +36826,7 @@
         "name": "GreenMeanie",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -67417,13 +67417,13 @@
         "name": "Bird",
         "x": 100,
         "y": 410,
-        "speed": 1
+        "speed": 100
       },
       {
         "name": "Bird",
         "x": 400,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -68838,7 +68838,7 @@
         "name": "Fish",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -69133,13 +69133,13 @@
         "name": "Fish",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       },
       {
         "name": "Bird",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -69811,13 +69811,13 @@
         "name": "Plant",
         "x": 200,
         "y": 100,
-        "speed": 1
+        "speed": 100
       },
       {
         "name": "Plant",
         "x": 400,
         "y": 100,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -70767,7 +70767,7 @@
         "name": "GreenMeanie",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -73402,7 +73402,7 @@
         "name": "CockRoach",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -74318,7 +74318,7 @@
         "name": "Bird",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -75360,7 +75360,7 @@
         "name": "Fish",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -75677,13 +75677,13 @@
         "name": "Fish",
         "x": 300,
         "y": 210,
-        "speed": 1
+        "speed": 100
       },
       {
         "name": "Fish",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -76350,7 +76350,7 @@
         "name": "CockRoach",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -76695,19 +76695,19 @@
         "name": "Plant",
         "x": 300,
         "y": 100,
-        "speed": 1
+        "speed": 100
       },
       {
         "name": "Plant",
         "x": 200,
         "y": 200,
-        "speed": 1
+        "speed": 100
       },
       {
         "name": "Plant",
         "x": 400,
         "y": 200,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -77422,7 +77422,7 @@
         "name": "Plant",
         "x": 300,
         "y": 100,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -77744,13 +77744,13 @@
         "name": "GreenMeanie",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       },
       {
         "name": "Alf",
         "x": 300,
         "y": 402,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -79569,7 +79569,7 @@
         "name": "Bird",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -80268,7 +80268,7 @@
         "name": "Fish",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -81249,7 +81249,7 @@
         "name": "Alf",
         "x": 300,
         "y": 402,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -82155,7 +82155,7 @@
         "name": "CockRoach",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -82778,7 +82778,7 @@
         "name": "CockRoach",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -83458,7 +83458,7 @@
         "name": "CockRoach",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -84266,7 +84266,7 @@
         "name": "CockRoach",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
@@ -85254,7 +85254,7 @@
         "name": "Plant",
         "x": 490,
         "y": 60,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -86199,7 +86199,7 @@
         "name": "Fish",
         "x": 300,
         "y": 410,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [],
@@ -87013,13 +87013,13 @@
         "name": "Plant",
         "x": 200,
         "y": 60,
-        "speed": 1
+        "speed": 100
       },
       {
         "name": "Plant",
         "x": 490,
         "y": 60,
-        "speed": 1
+        "speed": 100
       }
     ],
     "edibleWall": [
