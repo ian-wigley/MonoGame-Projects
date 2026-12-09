@@ -1,8 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace Nodes_of_Yesod;
 
@@ -11,27 +8,15 @@ public class Fish : BaseEnemy
 {
     public Fish() : base(0, 0, 0, null)
     {
-    }
-
-    public Fish(float xPos, float yPos, float speedX, float speedY, Texture2D sprite, List<Rectangle> walls)
-        : base(xPos, yPos, speedX, speedY, sprite)
-    {
         CurrentFrameX = 7;
         CurrentFrameY = 5;
         SheetSize = 6;
-        timeSinceLastFrame = 0;
-        millisecondsPerFrame = 100;
     }
-
-    public Rectangle FishRect => new((int)position.X, (int)position.Y, 64, 69);
-    
+   
     public override void Update(GameTime gameTime)
     {
-        timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        position.X += SpeedX;
-        position.Y += SpeedY;
-
-        if (timeSinceLastFrame > millisecondsPerFrame)
+        timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
+        while (timeSinceLastFrame >= millisecondsPerFrame)
         {
             timeSinceLastFrame -= millisecondsPerFrame;
             ++CurrentFrameX;
@@ -46,23 +31,6 @@ public class Fish : BaseEnemy
             }
         }
 
-        if (position.Y is > 400 or < 0)
-            SpeedY *= -1;
-
-        foreach (var _ in platforms.Where(wallRects => FishRect.Intersects(wallRects)))
-            if (SpeedX > 0)
-            {
-                position.X -= 5;
-                SpeedX *= -1;
-                facingLeft = true;
-            }
-            else
-            {
-                position.X += 5;
-                SpeedX *= -1;
-                facingLeft = false;
-            }
-
-        flip = facingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+        WalkingEnemyUpdate((float)gameTime.ElapsedGameTime.TotalSeconds);
     }
 }
