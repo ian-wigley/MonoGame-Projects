@@ -7,40 +7,32 @@ namespace Nodes_of_Yesod;
 
 public class Mole(Texture2D sprite, List<Rectangle> walls, List<Rectangle> edibleWalls, int[,] toTheUnderground)
 {
-    private const double ElapsedSecs = 0.1f;
     private const int SpriteHeight = 69;
     private const int SpriteWidth = 64;
-    private double animTimer;
+    private const double MillisecondsPerFrame = 100;
+    private double timeSinceLastFrame;
     private SpriteEffects flip = SpriteEffects.None;
-    private int mBelowScreenCounter;
-    private int mMoleFrame;
+    private int frame;
 
     private List<Rectangle> mWalls = walls;
 
     private Rectangle MoleCollisionRect => new((int)MolePosX, (int)MolePosY, SpriteWidth, SpriteHeight);
-    public bool Direction { get; set; } = false;
+    public bool Direction { get; set; }
     public float MolePosX { get; set; } = 200;
     public float MolePosY { get; set; } = 100;
 
-
-    public void Update(GameTime gameTime, int belowScreenCounter, int screenCounter)
+    public void Update(GameTime gameTime, int screenCounter)
     {
-        mBelowScreenCounter = belowScreenCounter;
-        animTimer += ElapsedSecs;
-        if (animTimer > 1.2)
+        timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
+        while (timeSinceLastFrame >= MillisecondsPerFrame)
         {
-            animTimer = 0;
-            mMoleFrame++;
+            timeSinceLastFrame -= MillisecondsPerFrame;
+            frame = frame % 8 + 1;
         }
-
-        if (mMoleFrame >= 8) mMoleFrame = 0;
-
+        
         if (MolePosX < 0) MolePosX += 2;
-
         if (MolePosX > 750) MolePosX -= 2;
-
         if (MolePosY < 0) MolePosY += 2;
-
         if (MolePosY > 400) MolePosY -= 2;
 
         flip = Direction ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
@@ -50,7 +42,7 @@ public class Mole(Texture2D sprite, List<Rectangle> walls, List<Rectangle> edibl
     public void Draw(SpriteBatch spriteBatch)
     {
         spriteBatch.Draw(sprite, new Vector2(MolePosX, MolePosY),
-            new Rectangle(mMoleFrame * SpriteWidth,
+            new Rectangle(frame * SpriteWidth,
                 6 * SpriteHeight,
                 SpriteWidth, SpriteHeight), Color.White, 0, Vector2.Zero, 1.0f, flip, 0);
     }
@@ -59,7 +51,8 @@ public class Mole(Texture2D sprite, List<Rectangle> walls, List<Rectangle> edibl
     {
         foreach (var span in from ed in edibleWalls
                  where MoleCollisionRect.Intersects(ed)
-                 select mBelowScreenCounter * 10)
+                 //select belowScreenCounter * 10)
+                 select screenCounter * 10)
             for (var i = span; i < span + 13; i++)
                 switch (MolePosX)
                 {
