@@ -6,10 +6,6 @@ namespace Nodes_of_Yesod;
 
 public class Screen
 {
-    // public string Name { get; set; } = string.Empty;
-    // public string Comment { get; set; } = string.Empty;
-    // public int ScreenCounter { get; set; }
-
     public List<TileData> Tiles { get; set; } =
     [
         new()
