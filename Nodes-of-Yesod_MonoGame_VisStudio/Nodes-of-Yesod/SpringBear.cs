@@ -15,14 +15,13 @@ public class SpringBear : BaseEnemy
         CurrentFrameY = 4;
         SheetSize = 4;
         timeSinceLastFrame = 0;
-        millisecondsPerFrame = 100;
     }
    
     public override void Update(GameTime gameTime)
     {
-        timeSinceLastFrame += gameTime.ElapsedGameTime.Milliseconds;
-        if (timeSinceLastFrame > millisecondsPerFrame)
-        {
+        timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
+        while (timeSinceLastFrame >= millisecondsPerFrame)
+        {            
             timeSinceLastFrame -= millisecondsPerFrame;
             ++CurrentFrameX;
             if (CurrentFrameX == 9 && CurrentFrameY == 5)
