@@ -14,21 +14,26 @@ public class BlueThingy : BaseEnemy
         CurrentFrameY = 5;
         SheetSize = 7;
         timeSinceLastFrame = 0;
-        millisecondsPerFrame = 100;
     }
     
     public override void Update(GameTime gameTime)
     {
-        ++CurrentFrameX;
-        if (CurrentFrameX == 9 && CurrentFrameY == 5)
+        timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
+        while (timeSinceLastFrame >= millisecondsPerFrame)
         {
-            CurrentFrameX = 12;
-            CurrentFrameY = 3;
+            timeSinceLastFrame -= millisecondsPerFrame;
+            ++CurrentFrameX;
+            if (CurrentFrameX == 9 && CurrentFrameY == 5)
+            {
+                CurrentFrameX = 12;
+                CurrentFrameY = 3;
+            }
+            else if (CurrentFrameX >= SheetSize + 12)
+            {
+                CurrentFrameX = 12;
+            }
         }
-        else if (CurrentFrameX >= SheetSize + 12)
-        {
-            CurrentFrameX = 12;
-        }
+
         CollisionCheck((float)gameTime.ElapsedGameTime.TotalSeconds);
     }
 }
