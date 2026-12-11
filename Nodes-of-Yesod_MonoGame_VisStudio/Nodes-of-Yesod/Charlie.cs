@@ -110,63 +110,6 @@ public class Charlie(
             1.0f, flip, 0);
     }
 
-    //             
-    //             // // if (mEdibleWalls.Count > 0)
-    //             // //     foreach (var edible in mEdibleWalls)
-    //             // //         if (edible.IsEmpty && X < 50)
-    //             // //         {
-    //             // //             if (screenCounter > 0)
-    //             // //             {
-    //             // //                 screenCounter -= 1;
-    //             // //                 belowScreenCounter -= 1;
-    //             // //                 X = 740;
-    //             // //             }
-    //             // //             else
-    //             // //             {
-    //             // //                 screenCounter = 15;
-    //             // //                 belowScreenCounter = 15;
-    //             // //                 X = 740;
-    //             // //             }
-    //             // //         }
-    //             // //         else if (CharlieRect.Intersects(edible))
-    //             // //         {
-    //             // //             if (FacingLeft)
-    //             // //             {
-    //             // //                 X = edible.Right - 19;
-    //             // //                 break;
-    //             // //             }
-    //             // //
-    //             // //             X = 680;
-    //             // //             break;
-    //             // //         }
-    //             //
-    //             // // if (mRoof.Count > 0)
-    //             // //     foreach (var roof in mRoof)
-    //             // //         if (CharlieRect.Intersects(roof))
-    //             // //         {
-    //             // //             Y += 5;
-    //             // //             Jumping = false;
-    //             // //         }
-    //             //
-    //             // // if (mAlchiems.Count > 0)
-    //             // //     foreach (var alchiems in mAlchiems)
-    //             // //         if (CharlieRect.Intersects(alchiems))
-    //             // //         {
-    //             // //             var span = this.belowScreenCounter * 10;
-    //             // //             for (var i = span; i < span + 13; i++)
-    //             // //             for (var j = 1; j < 10; j++)
-    //             // //                 if (toTheUnderground[i, j] == 22)
-    //             // //                 {
-    //             // //                     // replace the alchiems with space
-    //             // //                     toTheUnderground[i, j] = 4;
-    //             // //                     alchiem += 1;
-    //             // //                 }
-    //             // //         }
-    //             break;
-    //     }
-    // }
-
-
     private void Collisions(ref bool belowMoonSurface, ref int screenCounter,
         ref int column, ref bool trip, out bool screenChange)
     {
@@ -178,11 +121,10 @@ public class Charlie(
             return;
         }
 
-        // Horizontal first, then vertical
         ResolveWalls();
-        ResolveFromBelow(ref trip); // heads hitting undersides of ledges
-        ResolveLanding(); // feet landing on ledges / floor
-        UpdateGrounded(); // walked off an edge?
+        ResolveFromBelow(ref trip);
+        ResolveLanding();
+        UpdateGrounded();
     }
 
     private bool CheckPlanetSurfaceCollisions(ref bool belowMoonSurface, ref int screenCounter, ref int column)
@@ -273,4 +215,62 @@ public class Charlie(
         Falling = true;
         Walking = false;
     }
+    
+    // TODO: Tidy up the below code
+    //
+    //             // // if (mEdibleWalls.Count > 0)
+    //             // //     foreach (var edible in mEdibleWalls)
+    //             // //         if (edible.IsEmpty && X < 50)
+    //             // //         {
+    //             // //             if (screenCounter > 0)
+    //             // //             {
+    //             // //                 screenCounter -= 1;
+    //             // //                 belowScreenCounter -= 1;
+    //             // //                 X = 740;
+    //             // //             }
+    //             // //             else
+    //             // //             {
+    //             // //                 screenCounter = 15;
+    //             // //                 belowScreenCounter = 15;
+    //             // //                 X = 740;
+    //             // //             }
+    //             // //         }
+    //             // //         else if (CharlieRect.Intersects(edible))
+    //             // //         {
+    //             // //             if (FacingLeft)
+    //             // //             {
+    //             // //                 X = edible.Right - 19;
+    //             // //                 break;
+    //             // //             }
+    //             // //
+    //             // //             X = 680;
+    //             // //             break;
+    //             // //         }
+    //             //
+    //             // // if (mRoof.Count > 0)
+    //             // //     foreach (var roof in mRoof)
+    //             // //         if (CharlieRect.Intersects(roof))
+    //             // //         {
+    //             // //             Y += 5;
+    //             // //             Jumping = false;
+    //             // //         }
+    //             //
+    //             // // if (mAlchiems.Count > 0)
+    //             // //     foreach (var alchiems in mAlchiems)
+    //             // //         if (CharlieRect.Intersects(alchiems))
+    //             // //         {
+    //             // //             var span = this.belowScreenCounter * 10;
+    //             // //             for (var i = span; i < span + 13; i++)
+    //             // //             for (var j = 1; j < 10; j++)
+    //             // //                 if (toTheUnderground[i, j] == 22)
+    //             // //                 {
+    //             // //                     // replace the alchiems with space
+    //             // //                     toTheUnderground[i, j] = 4;
+    //             // //                     alchiem += 1;
+    //             // //                 }
+    //             // //         }
+    //             break;
+    //     }
+    // }
+    
 }
