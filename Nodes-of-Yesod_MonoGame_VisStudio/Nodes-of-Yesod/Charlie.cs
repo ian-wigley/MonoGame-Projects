@@ -121,10 +121,10 @@ public class Charlie(
             return;
         }
 
-        ResolveWalls();
-        ResolveFromBelow(ref trip);
+        ResolveWallCollisions();
+        ResolveCollisionsFromBelow(ref trip);
         ResolveLanding();
-        UpdateGrounded();
+        UpdateWalking();
     }
 
     private bool CheckPlanetSurfaceCollisions(ref bool belowMoonSurface, ref int screenCounter, ref int column)
@@ -140,7 +140,7 @@ public class Charlie(
         return true;
     }
 
-    private void ResolveWalls()
+    private void ResolveWallCollisions()
     {
         foreach (var wall in walls)
         {
@@ -152,7 +152,7 @@ public class Charlie(
         }
     }
 
-    private void ResolveFromBelow(ref bool trip)
+    private void ResolveCollisionsFromBelow(ref bool trip)
     {
         if (!Jumping && !SomerSaultJump) return;
 
@@ -198,7 +198,7 @@ public class Charlie(
         }
     }
 
-    private void UpdateGrounded()
+    private void UpdateWalking()
     {
         if (Falling || Jumping || SomerSaultJump) return;
         var feet = new Rectangle(CharlieRect.X, CharlieRect.Bottom, CharlieRect.Width, 1);
