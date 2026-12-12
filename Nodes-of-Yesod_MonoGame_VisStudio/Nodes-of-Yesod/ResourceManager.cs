@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -41,14 +37,7 @@ public class ResourceManager(
                     new EdibleWallConverter()
                 }
             };
-            
-            // var json = """[{ "name": "Plant", "x": 300, "y": 100, "speed": 1 }]""";
-            // var enemiess = JsonSerializer.Deserialize<List<BaseEnemy>>(json, options);
-            // Console.WriteLine(enemiess![0].GetType().Name); // Plant
-            // var p = new Plant { };
-            // Console.WriteLine(JsonSerializer.Serialize<BaseEnemy>(p, options));
-            
-            
+     
             var levels = await File.ReadAllTextAsync(path);
             var jsonLevels = JsonSerializer.Deserialize<List<Screen>>(levels, options);
             if (jsonLevels != null) Screens.AddRange(jsonLevels);
@@ -65,9 +54,10 @@ public class ResourceManager(
         var jsonEnemies = Screens[screenCounter].Enemies;
         foreach (var en in jsonEnemies)
         {
-            en.Sprite = gameSprites;
+            en.Sprite = gameSprites; //EdibleWall
             // en.Walls = walls;
             en.platforms = Screens[screenCounter].RectangleList;
+            en.edibleWalls = Screens[screenCounter].EdibleWalls;
             enemies.Add(en);
         }
 // plats = Tiles(in JSON)
