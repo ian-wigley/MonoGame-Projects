@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 
@@ -13,7 +12,7 @@ public class Screen
 
     public List<Rectangle> RectangleList { get; set; } = [];
     public List<BaseEnemy> Enemies { get; set; } = [];
-    public List<EdibleWallData> EdibleWall { get; set; } = [];
+    public List<EdibleWallData> EdibleWalls { get; set; } = [];
 }
 
 public class TileData
