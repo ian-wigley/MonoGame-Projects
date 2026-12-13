@@ -54,15 +54,14 @@ public class ResourceManager(
         var jsonEnemies = Screens[screenCounter].Enemies;
         foreach (var en in jsonEnemies)
         {
-            en.Sprite = gameSprites; //EdibleWall
-            // en.Walls = walls;
+            en.Sprite = gameSprites;
             en.platforms = Screens[screenCounter].RectangleList;
-            en.edibleWalls = Screens[screenCounter].EdibleWalls;
             enemies.Add(en);
         }
 // plats = Tiles(in JSON)
 // ???   = RectangleList(in JSON) is used for collision detection
 #if DEBUG
+        var edibleWalls = Screens[screenCounter].EdibleWalls;
         var debugPlats = Screens[screenCounter].RectangleList;
         enemies.Add(new SpringBear(Rand.Next(100, 180), Rand.Next(100, 400), 1.0f, 1.0f, 
             gameSprites, debugPlats));
