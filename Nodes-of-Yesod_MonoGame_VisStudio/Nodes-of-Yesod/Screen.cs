@@ -5,14 +5,10 @@ namespace Nodes_of_Yesod;
 
 public class Screen
 {
-    public List<TileData> Tiles { get; set; } =
-    [
-        new()
-    ];
-
+    public List<TileData> Tiles { get; set; } = [new()];
     public List<Rectangle> RectangleList { get; set; } = [];
     public List<BaseEnemy> Enemies { get; set; } = [];
-    public List<EdibleWallData> EdibleWalls { get; set; } = [];
+    public List<EdibleWallData> EdibleWalls { get; set; } = [new()];
 }
 
 public class TileData
