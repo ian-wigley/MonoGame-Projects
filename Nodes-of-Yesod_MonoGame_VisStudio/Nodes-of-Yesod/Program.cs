@@ -1,4 +1,6 @@
-﻿namespace Nodes_of_Yesod;
+﻿using System;
+
+namespace Nodes_of_Yesod;
 
 public static class Program
 {
