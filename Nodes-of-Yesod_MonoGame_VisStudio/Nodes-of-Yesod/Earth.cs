@@ -15,7 +15,7 @@ internal class Earth(Texture2D sprite)
     private double timeSinceLastFrame;
     private int earthFrame;
     
-    private Rectangle EarthRect => new(earthFrame * SpriteWidth, 10 * SpriteHeight, SpriteWidth, SpriteHeight);
+    private Rectangle EarthRect => new(earthFrame * SpriteWidth, /*10*/ 15 * SpriteHeight, SpriteWidth, SpriteHeight);
 
     public void Update(GameTime gameTime)
     {
