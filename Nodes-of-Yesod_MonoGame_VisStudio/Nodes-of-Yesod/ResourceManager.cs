@@ -116,7 +116,7 @@ public class RectangleConverter : JsonConverter<Rectangle>
         while (reader.Read())
         {
             if (reader.TokenType == JsonTokenType.EndObject)
-                return new Rectangle(left, top, right, bottom); // x, y, width, height
+                return new Rectangle(left, top, right, bottom);
 
             if (reader.TokenType != JsonTokenType.PropertyName)
                 throw new JsonException();
