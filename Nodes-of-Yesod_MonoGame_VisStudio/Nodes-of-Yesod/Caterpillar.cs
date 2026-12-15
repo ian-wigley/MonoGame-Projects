@@ -9,8 +9,9 @@ public class Caterpillar : BaseEnemy
     public Caterpillar() : base(0, 0, 0, null)
     {
         CurrentFrameX = 0;
-        CurrentFrameY = 7;
-        SheetSize = 6;
+        CurrentFrameY = 17;
+        SheetSize = 7;
+        facingLeft = true;
     }
 
     public override void Update(GameTime gameTime)
@@ -19,8 +20,7 @@ public class Caterpillar : BaseEnemy
         while (timeSinceLastFrame >= millisecondsPerFrame)
         {
             timeSinceLastFrame -= millisecondsPerFrame;
-            ++CurrentFrameX;
-            if (CurrentFrameX >= SheetSize) CurrentFrameX = 0;
+            CurrentFrameX = CurrentFrameX % SheetSize + 1;
         }
         
         WalkingEnemyUpdate((float)gameTime.ElapsedGameTime.TotalSeconds);
