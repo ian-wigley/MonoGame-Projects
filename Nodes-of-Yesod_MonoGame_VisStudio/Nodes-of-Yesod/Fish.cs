@@ -8,9 +8,10 @@ public class Fish : BaseEnemy
 {
     public Fish() : base(0, 0, 0, null)
     {
-        CurrentFrameX = 7;
-        CurrentFrameY = 5;
-        SheetSize = 6;
+        CurrentFrameX = 0;
+        CurrentFrameY = 9;
+        SheetSize = 5;
+        facingLeft = true;
     }
    
     public override void Update(GameTime gameTime)
@@ -19,18 +20,8 @@ public class Fish : BaseEnemy
         while (timeSinceLastFrame >= millisecondsPerFrame)
         {
             timeSinceLastFrame -= millisecondsPerFrame;
-            ++CurrentFrameX;
-            if (CurrentFrameX == 9 && CurrentFrameY == 5)
-            {
-                CurrentFrameX = 8;
-                CurrentFrameY = 4;
-            }
-            else if (CurrentFrameX >= 8 + SheetSize)
-            {
-                CurrentFrameX = 8;
-            }
+            CurrentFrameX = CurrentFrameX % SheetSize + 1;
         }
-
         WalkingEnemyUpdate((float)gameTime.ElapsedGameTime.TotalSeconds);
     }
 }
