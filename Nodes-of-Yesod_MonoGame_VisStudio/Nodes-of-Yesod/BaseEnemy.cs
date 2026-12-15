@@ -19,12 +19,10 @@ namespace Nodes_of_Yesod;
 [JsonDerivedType(typeof(RedSpaceman), "RedSpaceman")]
 [JsonDerivedType(typeof(TelePort), "TelePort")]
 [JsonDerivedType(typeof(WhirlWind), "WhirlWind")]
-[JsonDerivedType(typeof(WoodLouse), "WoodLouse")]
 public abstract class BaseEnemy
 {
     protected const int SpriteWidth = 64;
     protected const int SpriteHeight = 69;
-
 
     // protected Vector2 position = new(220f, 40f);
     // new Vector2(-120f, 90f) pixels per second movement
@@ -37,7 +35,7 @@ public abstract class BaseEnemy
     protected const double millisecondsPerFrame = 100;
     protected double timeSinceLastFrame;
     public List<Rectangle> platforms { get; set; } = [];
-    public List<EdibleWallData> edibleWalls { get; set; } = [];
+    public List<EdibleWall> edibleWalls { get; set; } = [];
 
     protected BaseEnemy(float posX, float posY, float speed, Texture2D sprite)
     {
@@ -87,14 +85,13 @@ public abstract class BaseEnemy
     protected int SheetSize { get; init; }
 
     public abstract void Update(GameTime gameTime);
-    private Rectangle Bounds => new((int)position.X, (int)position.Y, SpriteWidth, SpriteHeight);
-    protected Rectangle EnemyRect => new((int)position.X, (int)position.Y, 64, 69);
+    private Rectangle EnemyRect => new((int)position.X, (int)position.Y, SpriteWidth, SpriteHeight);
 
     protected void CollisionCheck(float dt)
     {
         // ---- Horizontal ----
         position.X += velocity.X * dt;
-        foreach (var wall in platforms.Where(wall => Bounds.Intersects(wall)))
+        foreach (var wall in platforms.Where(wall => EnemyRect.Intersects(wall)))
         {
             // moving right, hit wall's left side
             if (velocity.X > 0)
@@ -108,7 +105,7 @@ public abstract class BaseEnemy
 
         // ---- Vertical ----
         position.Y += velocity.Y * dt;
-        foreach (var wall in platforms.Where(wall => Bounds.Intersects(wall)))
+        foreach (var wall in platforms.Where(wall => EnemyRect.Intersects(wall)))
         {
             // moving down, hit top of obstacle
             if (velocity.Y > 0)
@@ -146,27 +143,26 @@ public abstract class BaseEnemy
 
     protected void WalkingEnemyUpdate(float dt)
     {
-        position += new Vector2(Speed * dt, 0);
-
-        if (position.X is < 0 or > 750)
+        position.X += velocity.X * dt;
+        foreach (var wall in platforms.Where(wall => EnemyRect.Intersects(wall)))
         {
-            Speed *= -1;
+            if (velocity.X > 0)
+            {
+                position.X = wall.Left - SpriteWidth;
+            }
+            else
+            {
+                position.X = wall.Right;
+            }
             facingLeft = !facingLeft;
+            velocity.X = -velocity.X;
         }
-        //
-        // // foreach (var _ in platforms.Where(wallRects => !EnemyRect.Intersects(wallRects)))
-        // //     if (SpeedX > 0)
-        // //     {
-        // //         position.X -= 5;
-        // //         SpeedX *= -1;
-        // //         facingLeft = true;
-        // //     }
-        // //     else
-        // //     {
-        // //         position.X += 5;
-        // //         SpeedX *= -1;
-        // //         facingLeft = false;
-        // //     }
+        
+        if (position.X is < 0 or > 790)
+        {
+            facingLeft = !facingLeft;
+            velocity.X = -velocity.X;
+        }
 
         flip = facingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
     }
