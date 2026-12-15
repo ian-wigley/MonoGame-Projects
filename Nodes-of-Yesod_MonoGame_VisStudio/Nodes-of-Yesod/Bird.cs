@@ -8,9 +8,10 @@ public class Bird : BaseEnemy
 {
     public Bird() : base(0, 0, 0, null)
     {
-        CurrentFrameX = 15;
-        CurrentFrameY = 4;
-        SheetSize = 4;
+        CurrentFrameX = 0;
+        CurrentFrameY = 10;
+        SheetSize = 3;
+        facingLeft = true;
     }
 
     public override void Update(GameTime gameTime)
@@ -19,8 +20,7 @@ public class Bird : BaseEnemy
         while (timeSinceLastFrame >= millisecondsPerFrame)
         {
             timeSinceLastFrame -= millisecondsPerFrame;
-            ++CurrentFrameX;
-            if (CurrentFrameX >= 14 + SheetSize) CurrentFrameX = 14;
+            CurrentFrameX = CurrentFrameX % SheetSize + 1;
         }
         
         WalkingEnemyUpdate((float)gameTime.ElapsedGameTime.TotalSeconds);
