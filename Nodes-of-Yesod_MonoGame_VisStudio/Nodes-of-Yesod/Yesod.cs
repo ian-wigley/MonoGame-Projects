@@ -6,6 +6,7 @@
 //                                                      //
 //////////////////////////////////////////////////////////
 
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -29,6 +30,7 @@ public class Yesod : Game
     private const float HolesY = 400.0f;
     private const double MillisecondsPerFrame = 100;
     private double timeSinceLastFrame;
+    private TimeSpan elapsed = TimeSpan.Zero;
     
     // Alcheims
     private readonly List<Rectangle> alchiems = [];
@@ -75,7 +77,6 @@ public class Yesod : Game
     private Rectangle heartBeatRect;
     private bool jumpRight;
     private Charlie charlie;
-    private int minutes;
     private Mole mole;
 
     private bool moleManAlive;
@@ -83,20 +84,17 @@ public class Yesod : Game
     private Texture2D panel;
     private Rocket rocket;
     private int screenCounter;
-    private int seconds;
     private SpriteBatch spriteBatch;
 
     private int tempY;
     private Texture2D tiles;
-
-    //private Rectangle test;
     
     private bool trip;
     private Direction direction = Direction.FaceRight;
     
-    private int row = 0;
-    private int column = 0;
-    private bool screenChange = false;
+    private int row;
+    private int column;
+    private bool screenChange;
     
     
     public Yesod()
@@ -119,17 +117,15 @@ public class Yesod : Game
     {
         spriteBatch = new SpriteBatch(GraphicsDevice);
         gameSprites = Content.Load<Texture2D>("sprites");
-        resourceManager = new ResourceManager(gameSprites, enemies, platform);
+        resourceManager = new ResourceManager(gameSprites, enemies);
 
         // Debugging Image
         var colRect = Content.Load<Texture2D>("charlieTile");
         collisionTile = Content.Load<Texture2D>("collisionTile");
         colly = Content.Load<Texture2D>("CollisionRectangle");
         
-        
         panel = Content.Load<Texture2D>("panel");
         tiles = Content.Load<Texture2D>("tiles");
-
         frontScreen = Content.Load<Texture2D>("nodesStartScreen");
         font = Content.Load<SpriteFont>("font");
 
@@ -145,10 +141,7 @@ public class Yesod : Game
     private void ChangeScreen()
     {
         UpdateScreenCounter();
-        // this.InitialiseScreen();
-        // let clone = [...this.screen.rectangleList];
-        // this.rects = clone;
-        // this.charlie.Plats = this.rects;
+
         if (belowMoonSurface)
         {
             rects.Clear();
@@ -183,6 +176,8 @@ public class Yesod : Game
     
     protected override void Update(GameTime gameTime)
     {
+        elapsed += gameTime.ElapsedGameTime;
+        
         UpdateInput();
         UpdateHorizontalScreens();
         UpdateVerticalScreens();
@@ -191,7 +186,7 @@ public class Yesod : Game
         }
         
         gameSpritesRect = new Rectangle(currentFrame * SpriteWidth, 0, SpriteWidth, SpriteHeight);
-        heartBeatRect = new Rectangle(heartBeatFrame * SpriteWidth, 9 * SpriteHeight, SpriteWidth, SpriteHeight);
+        heartBeatRect = new Rectangle(heartBeatFrame * SpriteWidth, 16 * SpriteHeight, SpriteWidth, SpriteHeight);
 
         timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
         while (timeSinceLastFrame >= MillisecondsPerFrame)
@@ -223,10 +218,6 @@ public class Yesod : Game
             ref screenCounter, ref alchiem, ref column, ref screenChange);
 
         rocket.Update(gameTime);
-
-        seconds = gameTime.ElapsedGameTime.Seconds;
-        minutes = gameTime.ElapsedGameTime.Minutes;
-
         base.Update(gameTime);
     }
 
@@ -349,36 +340,18 @@ public class Yesod : Game
 
             spriteBatch.Draw(panel, new Vector2(30, 550), Color.White);
             spriteBatch.Draw(gameSprites, new Vector2(390.0f, 535.0f), heartBeatRect, Color.White);
-            spriteBatch.DrawString(font, "" + alchiem, new Vector2(250.0f, 555.0f), Color.White);
-            spriteBatch.DrawString(font, "" + charlie.Lives, new Vector2(395.0f, 555.0f), Color.White);
-
-            switch (seconds)
-            {
-                case < 10 when minutes == 0:
-                    spriteBatch.DrawString(font, "00:0" + seconds, new Vector2(635.0f, 555.0f), Color.White);
-                    break;
-                case >= 10 when minutes == 0:
-                    spriteBatch.DrawString(font, "00:" + seconds, new Vector2(635.0f, 555.0f), Color.White);
-                    break;
-            }
-
-            switch (seconds)
-            {
-                case < 10 when minutes > 0:
-                    spriteBatch.DrawString(font, "0" + minutes + ":0" + seconds, new Vector2(635.0f, 555.0f),
-                        Color.White);
-                    break;
-                case >= 10 when minutes > 0:
-                    spriteBatch.DrawString(font, "0" + minutes + ":" + seconds, new Vector2(635.0f, 555.0f),
-                        Color.White);
-                    break;
-            }
+            spriteBatch.DrawString(font, "" + alchiem, new Vector2(250.0f, 560.0f), Color.White);
+            spriteBatch.DrawString(font, "" + charlie.Lives, new Vector2(395.0f, 560.0f), Color.White);
+            spriteBatch.DrawString(font, GetTime(), new Vector2(645.0f, 560.0f), Color.White);
         }
 
         spriteBatch.End();
         base.Draw(gameTime);
     }
-
+    
+    private string GetTime() => elapsed.ToString(@"mm\:ss");
+    
+    
     private void ClearAll()
     {
         enemies.Clear();
@@ -395,23 +368,19 @@ public class Yesod : Game
         var gamePad = GamePad.GetState(PlayerIndex.One);
         var keyboard = Keyboard.GetState();
 
+        // Allows the game to exit
+        if (gamePad.Buttons.Back == ButtonState.Pressed ||
+            keyboard.IsKeyDown(Keys.Escape))
+            Exit();
+        
         if (!gameOn)
         {
-            // Allows the game to exit
-            if (gamePad.Buttons.Back == ButtonState.Pressed ||
-                keyboard.IsKeyDown(Keys.Escape))
-                Exit();
-
             if (gamePad.Buttons.Back == ButtonState.Pressed ||
                 keyboard.IsKeyDown(Keys.X))
                 gameOn = true;
         }
         else
         {
-            if (gamePad.Buttons.Back == ButtonState.Pressed ||
-                keyboard.IsKeyDown(Keys.Escape))
-                Exit();
-
             if (keyboard.IsKeyDown(Keys.M) && belowMoonSurface)
             {
                 mole.MolePosX = charlie.X;
@@ -514,17 +483,18 @@ public class Yesod : Game
                 belowMoonSurface = true;
                 charlie.X = 280;
                 charlie.Y = 100;
-                screenCounter = 16;
+                screenCounter = 246;//16
                 row = 0;
-                column = 16;
+                column = 230;//16;
                 ClearAll();
             }
-            
-            
-            if (keyboard.IsKeyDown(Keys.F2)) charlie.Falling = false;
+           
 
             if (gamePad.Buttons.A == ButtonState.Pressed || (keyboard.IsKeyDown(Keys.LeftControl)
-                                                             && belowMoonSurface && !charlie.Falling && !charlie.SomerSaultJump))
+                                                             && oldState.IsKeyUp(Keys.LeftControl)
+                                                             && belowMoonSurface 
+                                                             && !charlie.Falling 
+                                                             && !charlie.SomerSaultJump))
             {
                 tempY = charlie.Y;
                 charlie.Jumping = true;
