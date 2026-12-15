@@ -9,7 +9,9 @@ public class GreenMeanie : BaseEnemy
     public GreenMeanie() : base(0, 0, 0, null)
     {
         CurrentFrameX = 0;
-        CurrentFrameY = 4;
+        CurrentFrameY = 19;
+        SheetSize = 3;
+        facingLeft = true;
     }
     
     public override void Update(GameTime gameTime)
@@ -18,8 +20,7 @@ public class GreenMeanie : BaseEnemy
         while (timeSinceLastFrame >= millisecondsPerFrame)
         {
             timeSinceLastFrame -= millisecondsPerFrame;
-            ++CurrentFrameX;
-            if (CurrentFrameX >= SheetSize) CurrentFrameX = 0;
+            CurrentFrameX = CurrentFrameX % SheetSize + 1;
         }
 
         WalkingEnemyUpdate((float)gameTime.ElapsedGameTime.TotalSeconds);
