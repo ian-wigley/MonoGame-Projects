@@ -10,11 +10,9 @@ public class SpringBear : BaseEnemy
         : base(xPos, yPos, speedX, speedY, sprite)
     {
         this.platforms = platforms;
-        frameSize = new Point(64, 69);
-        CurrentFrameX = 4;
-        CurrentFrameY = 4;
-        SheetSize = 4;
-        timeSinceLastFrame = 0;
+        CurrentFrameX = 0;
+        CurrentFrameY = 20;
+        SheetSize = 3;
     }
    
     public override void Update(GameTime gameTime)
@@ -23,18 +21,8 @@ public class SpringBear : BaseEnemy
         while (timeSinceLastFrame >= millisecondsPerFrame)
         {            
             timeSinceLastFrame -= millisecondsPerFrame;
-            ++CurrentFrameX;
-            if (CurrentFrameX == 9 && CurrentFrameY == 5)
-            {
-                CurrentFrameX = 6;
-                CurrentFrameY = 4;
-            }
-            else if (CurrentFrameX >= SheetSize + 4)
-            {
-                CurrentFrameX = 4;
-            }
+            CurrentFrameX = CurrentFrameX % SheetSize + 1;
         }
-
         CollisionCheck((float)gameTime.ElapsedGameTime.TotalSeconds);
     }
 }
