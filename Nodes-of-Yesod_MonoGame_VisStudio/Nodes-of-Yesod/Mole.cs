@@ -43,7 +43,7 @@ public class Mole(Texture2D sprite, List<Rectangle> walls, List<Rectangle> edibl
     {
         spriteBatch.Draw(sprite, new Vector2(MolePosX, MolePosY),
             new Rectangle(frame * SpriteWidth,
-                6 * SpriteHeight,
+                12 * SpriteHeight,
                 SpriteWidth, SpriteHeight), Color.White, 0, Vector2.Zero, 1.0f, flip, 0);
     }
 
