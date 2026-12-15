@@ -10,9 +10,9 @@ public class BlueThingy : BaseEnemy
         : base(xPos, yPos, speedX, speedY, sprite)
     {
         this.platforms = platforms;
-        CurrentFrameX = 7;
-        CurrentFrameY = 5;
-        SheetSize = 7;
+        CurrentFrameX = 0;
+        CurrentFrameY = 21;
+        SheetSize = 6;
         timeSinceLastFrame = 0;
     }
     
@@ -22,18 +22,8 @@ public class BlueThingy : BaseEnemy
         while (timeSinceLastFrame >= millisecondsPerFrame)
         {
             timeSinceLastFrame -= millisecondsPerFrame;
-            ++CurrentFrameX;
-            if (CurrentFrameX == 9 && CurrentFrameY == 5)
-            {
-                CurrentFrameX = 12;
-                CurrentFrameY = 3;
-            }
-            else if (CurrentFrameX >= SheetSize + 12)
-            {
-                CurrentFrameX = 12;
-            }
+            CurrentFrameX = CurrentFrameX % SheetSize + 1;
         }
-
         CollisionCheck((float)gameTime.ElapsedGameTime.TotalSeconds);
     }
 }
