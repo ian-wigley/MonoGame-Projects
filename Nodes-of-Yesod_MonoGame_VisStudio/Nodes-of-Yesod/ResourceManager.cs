@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
@@ -11,13 +12,12 @@ namespace Nodes_of_Yesod;
 
 public class ResourceManager(
     Texture2D gameSprites,
-    List<BaseEnemy> enemies,
-    // List<Rectangle> walls,
-    List<Rectangle> plats)
+    List<BaseEnemy> enemies)
 {
     private static readonly Random Rand = new();
     public int[,] LevelTiles { get; } = new int[3181, 13];
     public List<Screen> Screens { get; } = [];
+
     public int[,] HoleArray0 { get; } =
     {
         { 0 }, { 2 }, { 2 }, { 0 }, { 2 }, { 2 }, { 2 }, { 2 }, { 2 }, { 2 }, { 2 }, { 2 }, { 2 }, { 0 }, { 2 }, { 2 }
@@ -36,12 +36,13 @@ public class ResourceManager(
             var options = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true,
-                Converters = { 
-                    new RectangleConverter(), 
+                Converters =
+                {
+                    new RectangleConverter(),
                     new EdibleWallConverter()
                 }
             };
-     
+
             var levels = await File.ReadAllTextAsync(path);
             var jsonLevels = JsonSerializer.Deserialize<List<Screen>>(levels, options);
             if (jsonLevels != null) Screens.AddRange(jsonLevels);
@@ -56,52 +57,46 @@ public class ResourceManager(
     {
         enemies.Clear();
         var jsonEnemies = Screens[screenCounter].Enemies;
+        var debugPlats = Screens[screenCounter].RectangleList;
+        var edibleWalls = Screens[screenCounter].EdibleWall;
+        debugPlats.AddRange(edibleWalls.Select(ew => ew.Rect));
+
         foreach (var en in jsonEnemies)
         {
             en.Sprite = gameSprites;
-            en.platforms = Screens[screenCounter].RectangleList;
+            en.platforms = debugPlats;
             enemies.Add(en);
         }
-// plats = Tiles(in JSON)
-// ???   = RectangleList(in JSON) is used for collision detection
-#if DEBUG
-        var edibleWalls = Screens[screenCounter].EdibleWalls;
-        var debugPlats = Screens[screenCounter].RectangleList;
-        enemies.Add(new SpringBear(Rand.Next(100, 180), Rand.Next(100, 400), 1.0f, 1.0f, 
-            gameSprites, debugPlats));
-        enemies.Add(new BlueThingy(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 1.0f, 
-            gameSprites, debugPlats));
-#else
+
+// #if DEBUG
+//         enemies.Add(new SpringBear(Rand.Next(100, 180), Rand.Next(100, 400), 1.0f, 1.0f,
+//             gameSprites, debugPlats));
+//         enemies.Add(new BlueThingy(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 1.0f,
+//             gameSprites, debugPlats));
+// #else
         for (var j = 0; j < 3; j++)
         {
             var floatingEnemies = Rand.Next(1, 6);
             switch (floatingEnemies)
             {
                 case 1:
-                    enemies.Add(new SpringBear(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 1.0f, gamesprites,
-                        walls, plats));
+                case 4:
+                    enemies.Add(new SpringBear(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 
+                        1.0f, gameSprites, debugPlats));
                     break;
                 case 2:
-                    enemies.Add(new BlueThingy(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 1.0f, gamesprites,
-                        walls, plats));
+                case 5:
+                    enemies.Add(new BlueThingy(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 
+                        1.0f, gameSprites, debugPlats));
                     break;
                 case 3:
-                    enemies.Add(new ChasingEnemy(300.0f, 300.0f, 1.0f, 1.0f, gamesprites, walls));
-                    break;
-                case 4:
-                    enemies.Add(new SpringBear(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 1.0f, gamesprites,
-                        walls, plats));
-                    break;
-                case 5:
-                    enemies.Add(new BlueThingy(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 1.0f, gamesprites,
-                        walls, plats));
-                    break;
                 case 6:
-                    enemies.Add(new ChasingEnemy(300.0f, 300.0f, 1.0f, 1.0f, gamesprites, walls));
+                    enemies.Add(new ChasingEnemy(300.0f, 300.0f, 1.0f, 1.0f, 
+                        gameSprites, debugPlats));
                     break;
             }
         }
-#endif
+// #endif
     }
 }
 
@@ -155,70 +150,63 @@ public class RectangleConverter : JsonConverter<Rectangle>
     }
 }
 
-public class EdibleWallConverter : JsonConverter<EdibleWallData>
+// "screenCounter": 32,
+// "edibleWall": [
+// {
+//     "left": 20,
+//     "top": 370,
+//     "right": 40,
+//     "bottom": 100,
+//     "tileIds": [
+//     10,
+//     11
+//         ],
+//     "otherScreen": 32,
+//     "otherTiles": [
+//     30,
+//     33
+//         ]
+// }
+// ],
+
+public class EdibleWallConverter : JsonConverter<EdibleWall>
 {
-    public override EdibleWallData Read(ref Utf8JsonReader reader,
+    public override EdibleWall Read(ref Utf8JsonReader reader,
         Type typeToConvert,
         JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.StartObject)
-            throw new JsonException("Expected start of object for EdibleWallData");
+            throw new JsonException("Expected start of object for EdibleWall");
 
-        var result = new EdibleWallData();
-        int left = 0, top = 0, right = 0, bottom = 0;
-        while (reader.Read())
+        using var doc = JsonDocument.ParseValue(ref reader);
+        var root = doc.RootElement;
+
+        var left = root.GetProperty("left").GetInt32();
+        var top = root.GetProperty("top").GetInt32();
+        var right = root.GetProperty("right").GetInt32();
+        var bottom = root.GetProperty("bottom").GetInt32();
+
+        return new EdibleWall
         {
-            if (reader.TokenType == JsonTokenType.EndObject)
-            {
-                result.Rect = new Rectangle(left, top, right, bottom);
-                return result;
-            }
-
-            if (reader.TokenType != JsonTokenType.PropertyName)
-                throw new JsonException();
-
-            var name = reader.GetString()!;
-            reader.Read();
-
-            switch (name.ToLowerInvariant())
-            {
-                case "left":
-                    left = reader.GetInt32();
-                    break;
-                case "top":
-                    top = reader.GetInt32();
-                    break;
-                case "right":
-                    right = reader.GetInt32();
-                    break;
-                case "bottom":
-                    bottom = reader.GetInt32();
-                    break;
-                case "tileids":
-                    result.TileIds = JsonSerializer.Deserialize<List<int>>(ref reader, options) ?? [];
-                    break;
-                case "otherscreen":
-                    result.OtherScreen = reader.GetInt32();
-                    break;
-                case "othertiles":
-                    result.OtherTiles = JsonSerializer.Deserialize<List<int>>(ref reader, options) ?? [];
-                    break;
-                default:
-                    reader.Skip();
-                    break;
-            }
-        }
-
-        throw new JsonException();
+            Rect = new Rectangle(
+                left, top, right, bottom),
+                // Math.Min(left, right),
+                // Math.Min(top, bottom),
+                // Math.Abs(right - left),
+                // Math.Abs(bottom - top)),
+            TileIds = root.GetProperty("tileIds").Deserialize<List<int>>(options) ?? [],
+            OtherScreen = root.GetProperty("otherScreen").GetInt32(),
+            OtherTiles = root.GetProperty("otherTiles").Deserialize<List<int>>(options) ?? []
+        };
     }
 
-    public override void Write(Utf8JsonWriter writer, EdibleWallData value, JsonSerializerOptions options)
+    public override void Write(Utf8JsonWriter writer, EdibleWall value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
-        writer.WriteNumber("left", value.Rect.X);
-        writer.WriteNumber("top", value.Rect.Y);
-        writer.WriteNumber("right", value.Rect.Width);
-        writer.WriteNumber("bottom", value.Rect.Height);
+        writer.WriteNumber("left", value.Rect.Left);
+        writer.WriteNumber("top", value.Rect.Top);
+        writer.WriteNumber("right", value.Rect.Right);
+        writer.WriteNumber("bottom", value.Rect.Bottom);
         writer.WritePropertyName("tileIds");
         JsonSerializer.Serialize(writer, value.TileIds, options);
         writer.WriteNumber("otherScreen", value.OtherScreen);
