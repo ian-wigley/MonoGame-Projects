@@ -9,7 +9,7 @@ public class Screen
     public List<TileData> Tiles { get; set; } = [new()];
     public List<Rectangle> RectangleList { get; set; } = [];
     public List<BaseEnemy> Enemies { get; set; } = [];
-    public List<EdibleWallData> EdibleWalls { get; set; } = [new()];
+    public List<EdibleWall> EdibleWall { get; set; } = [new()];
 }
 
 public class TileData
@@ -27,10 +27,10 @@ public class TileData
     [JsonIgnore] public Rectangle TileSource => new(Sx, Sy, Sw, Sh);
 }
 
-public class EdibleWallData
+public class EdibleWall
 {
-    public Rectangle Rect { get; set; }
-    public List<int> TileIds { get; set; } = [];
-    public int OtherScreen { get; set; }
-    public List<int> OtherTiles { get; set; } = [];
+    public Rectangle Rect { get; init; }
+    public List<int> TileIds { get; init; } = [];
+    public int OtherScreen { get; init; }
+    public List<int> OtherTiles { get; init; } = [];
 }
