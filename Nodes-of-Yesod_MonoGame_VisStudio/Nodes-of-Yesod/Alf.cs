@@ -13,6 +13,7 @@ public class Alf : BaseEnemy
         CurrentFrameX = 0;
         CurrentFrameY = 3;
         SheetSize = 8;
+        facingLeft = true;
     }
 
     public override void Update(GameTime gameTime)
@@ -21,9 +22,11 @@ public class Alf : BaseEnemy
         while (timeSinceLastFrame >= millisecondsPerFrame)
         {
             timeSinceLastFrame -= millisecondsPerFrame;
-            ++CurrentFrameX;
-            if ((CurrentFrameX >= SheetSize && !turning) || (turning && CurrentFrameX >= SheetSize + 3))
-                CurrentFrameX = 0;
+            CurrentFrameX = CurrentFrameX % SheetSize + 1;
+            
+            // ++CurrentFrameX;
+            // if ((CurrentFrameX >= SheetSize && !turning) || (turning && CurrentFrameX >= SheetSize + 3))
+            //     CurrentFrameX = 0;
         }
 
         WalkingEnemyUpdate((float)gameTime.ElapsedGameTime.TotalSeconds);
