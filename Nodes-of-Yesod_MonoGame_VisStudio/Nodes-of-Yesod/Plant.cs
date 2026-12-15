@@ -9,8 +9,9 @@ public class Plant : BaseEnemy
 {
     public Plant() : base(0, 0, 0,null)
     {
-        CurrentFrameX = 12;
-        CurrentFrameY = 6;
+        CurrentFrameX = 0; //12;
+        CurrentFrameY = 14;//6;
+        SheetSize = 8;//
     }
 
     private Rectangle PlantRect => new(CurrentFrameX * SpriteWidth, 9 * SpriteHeight, SpriteWidth, SpriteHeight);
@@ -21,8 +22,9 @@ public class Plant : BaseEnemy
         while (timeSinceLastFrame >= millisecondsPerFrame)
         {
             timeSinceLastFrame -= millisecondsPerFrame;
-            CurrentFrameX++;
-            if (CurrentFrameX >= 18) CurrentFrameX = 12;
+            CurrentFrameX = CurrentFrameX % SheetSize + 1;
+            // CurrentFrameX++;
+            // if (CurrentFrameX >= 18) CurrentFrameX = 12;
         }
     }
 
