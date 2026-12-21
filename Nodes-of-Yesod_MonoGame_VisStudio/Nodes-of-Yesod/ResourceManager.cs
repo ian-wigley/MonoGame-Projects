@@ -17,6 +17,7 @@ public class ResourceManager(
     private static readonly Random Rand = new();
     public int[,] LevelTiles { get; } = new int[3181, 13];
     public List<Screen> Screens { get; } = [];
+    public Mole Mole { get; set; }
 
     public int[,] HoleArray0 { get; } =
     {
@@ -60,6 +61,11 @@ public class ResourceManager(
         var debugPlats = Screens[screenCounter].RectangleList;
         var edibleWalls = Screens[screenCounter].EdibleWall;
         debugPlats.AddRange(edibleWalls.Select(ew => ew.Rect));
+        if (edibleWalls.Count != 0)
+        {
+            Mole.EdibleWalls = edibleWalls;
+            Mole.EdibleWallRectangles.AddRange(edibleWalls.Select(ew => ew.Rect));
+        }
 
         foreach (var en in jsonEnemies)
         {
@@ -81,17 +87,17 @@ public class ResourceManager(
             {
                 case 1:
                 case 4:
-                    enemies.Add(new SpringBear(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 
+                    enemies.Add(new SpringBear(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f,
                         1.0f, gameSprites, debugPlats));
                     break;
                 case 2:
                 case 5:
-                    enemies.Add(new BlueThingy(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f, 
+                    enemies.Add(new BlueThingy(Rand.Next(100, 400), Rand.Next(100, 400), 1.0f,
                         1.0f, gameSprites, debugPlats));
                     break;
                 case 3:
                 case 6:
-                    enemies.Add(new ChasingEnemy(300.0f, 300.0f, 1.0f, 1.0f, 
+                    enemies.Add(new ChasingEnemy(300.0f, 300.0f, 1.0f, 1.0f,
                         gameSprites, debugPlats));
                     break;
             }
@@ -150,25 +156,6 @@ public class RectangleConverter : JsonConverter<Rectangle>
     }
 }
 
-// "screenCounter": 32,
-// "edibleWall": [
-// {
-//     "left": 20,
-//     "top": 370,
-//     "right": 40,
-//     "bottom": 100,
-//     "tileIds": [
-//     10,
-//     11
-//         ],
-//     "otherScreen": 32,
-//     "otherTiles": [
-//     30,
-//     33
-//         ]
-// }
-// ],
-
 public class EdibleWallConverter : JsonConverter<EdibleWall>
 {
     public override EdibleWall Read(ref Utf8JsonReader reader,
@@ -188,12 +175,7 @@ public class EdibleWallConverter : JsonConverter<EdibleWall>
 
         return new EdibleWall
         {
-            Rect = new Rectangle(
-                left, top, right, bottom),
-                // Math.Min(left, right),
-                // Math.Min(top, bottom),
-                // Math.Abs(right - left),
-                // Math.Abs(bottom - top)),
+            Rect = new Rectangle(left, top, right, bottom),
             TileIds = root.GetProperty("tileIds").Deserialize<List<int>>(options) ?? [],
             OtherScreen = root.GetProperty("otherScreen").GetInt32(),
             OtherTiles = root.GetProperty("otherTiles").Deserialize<List<int>>(options) ?? []
