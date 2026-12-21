@@ -158,7 +158,7 @@ public abstract class BaseEnemy
             velocity.X = -velocity.X;
         }
         
-        if (position.X is < 0 or > 790)
+        if (position.X is < 0 or > 755) //790
         {
             facingLeft = !facingLeft;
             velocity.X = -velocity.X;
