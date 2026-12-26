@@ -14,6 +14,7 @@ public class Screen
 
 public class TileData
 {
+    public bool Drawable { get; set; } = true;
     public int Sx { get; set; }
     public int Sy { get; set; }
     public int Sw { get; set; }
