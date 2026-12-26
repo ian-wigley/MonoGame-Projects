@@ -133,8 +133,8 @@ public class Yesod : Game
             alchiems, roof, resourceManager.LevelTiles);
         rocket = new Rocket(gameSprites);
         earth = new Earth(gameSprites);
-        mole = new Mole(gameSprites, walls, edibleWalls, resourceManager.LevelTiles);
-
+        mole = new Mole(gameSprites, resourceManager);
+        resourceManager.Mole = mole;
         await resourceManager.LoadJsonLevel();
     }
 
@@ -278,11 +278,14 @@ public class Yesod : Game
         {
             resourceManager.Screens[screenCounter].Tiles.ForEach(i =>
             {
-                spriteBatch.Draw(
-                    tiles,
-                    i.TileDestination,
-                    i.TileSource,
-                    Color.White);
+                if (i.Drawable)
+                {
+                    spriteBatch.Draw(
+                        tiles,
+                        i.TileDestination,
+                        i.TileSource,
+                        Color.White);
+                }
             });
 
             switch (belowMoonSurface)
@@ -368,7 +371,6 @@ public class Yesod : Game
         var gamePad = GamePad.GetState(PlayerIndex.One);
         var keyboard = Keyboard.GetState();
 
-        // Allows the game to exit
         if (gamePad.Buttons.Back == ButtonState.Pressed ||
             keyboard.IsKeyDown(Keys.Escape))
             Exit();
@@ -381,14 +383,12 @@ public class Yesod : Game
         }
         else
         {
-            if (keyboard.IsKeyDown(Keys.M) && belowMoonSurface)
+            if (keyboard.IsKeyDown(Keys.M) && belowMoonSurface && !charlie.Falling && oldState.IsKeyUp(Keys.M))
             {
                 mole.MolePosX = charlie.X;
                 mole.MolePosY = charlie.Y;
-                moleManAlive = true;
+                moleManAlive = !moleManAlive;
             }
-
-            if (keyboard.IsKeyDown(Keys.N)) moleManAlive = false;
 
             if (gamePad.DPad.Left == ButtonState.Pressed ||
                 (keyboard.IsKeyDown(Keys.Left) && !charlie.Falling && !moleManAlive))
@@ -488,7 +488,36 @@ public class Yesod : Game
                 column = 230;//16;
                 ClearAll();
             }
-           
+
+            if (keyboard.IsKeyDown(Keys.A) && oldState.IsKeyUp(Keys.A))
+            {
+                if (screenCounter > 0) { row -= 1; }
+                screenChange = true;
+                charlie.Falling = false;
+            }
+
+            if (keyboard.IsKeyDown(Keys.D) && oldState.IsKeyUp(Keys.D))
+            {
+                if (screenCounter < 256) { row += 1; }
+                screenChange = true;
+                charlie.Falling = false;
+            }
+
+            if (keyboard.IsKeyDown(Keys.W) && oldState.IsKeyUp(Keys.W))
+            {
+                if (!belowMoonSurface) return;
+                if (column >= 16) { column -= 16; }
+                screenChange = true;
+                charlie.Falling = false;
+            }
+
+            if (keyboard.IsKeyDown(Keys.Z) && oldState.IsKeyUp(Keys.Z))
+            {
+                if (!belowMoonSurface) return;
+                column = (column + 16) % 256;
+                screenChange = true;
+                charlie.Falling = false;
+            }
 
             if (gamePad.Buttons.A == ButtonState.Pressed || (keyboard.IsKeyDown(Keys.LeftControl)
                                                              && oldState.IsKeyUp(Keys.LeftControl)
