@@ -12,7 +12,6 @@ public class TelePort : BaseEnemy
         SheetSize = 2;
     }
 
-
     public override void Update(GameTime gameTime)
     {
         timeSinceLastFrame += gameTime.ElapsedGameTime.TotalMilliseconds;
@@ -20,8 +19,6 @@ public class TelePort : BaseEnemy
         {
             timeSinceLastFrame -= millisecondsPerFrame;
             CurrentFrameX = CurrentFrameX % SheetSize + 1;
-            // ++CurrentFrameX;
-            // if (CurrentFrameX >= SheetSize) CurrentFrameX = 0;
         }
     }
 }
